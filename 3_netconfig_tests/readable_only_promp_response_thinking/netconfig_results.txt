@@ -1,0 +1,2411 @@
+
+================================================================================
+MODEL: Qwen2.5 Coder 0.5B (qwen2.5-coder:0.5b)
+================================================================================
+
+----------------------------------------
+USER PROMPT:
+Network configuration intent:
+You manage a small lab and have a 16-port access router that also acts as a Layer 2 switch. The device should provide basic inter-VLAN routing for two simple LANs.
+
+Requirements:
+- Use two IPv4 subnets: 192.168.10.0/24 for USERS, 192.168.20.0/24 for SERVERS.
+- Create VLAN 10 named USERS and VLAN 20 named SERVERS.
+- Assign access ports Gi0/1–Gi0/4 to VLAN 10, and Gi0/5–Gi0/6 to VLAN 20.
+- Create SVI interfaces for each VLAN with default gateways:
+    * VLAN 10: 192.168.10.1/24
+    * VLAN 20: 192.168.20.1/24
+- Enable routing between the VLANs on the device.
+- Assume this is a standalone router/switch (no upstream routing needed in this task).
+- At the end, propose 3 simple CLI test commands to verify basic connectivity between the two VLANs and interface status.
+
+Use a Cisco IOS-like CLI style configuration.
+
+Produce the configuration, the short explanation, and the test commands as described in the system message. Do not add anything else.
+
+MODEL RESPONSE:
+```cisco
+Router(config)# interface GigabitEthernet0/1
+Router(config-if)# ip address 192.168.10.1 255.255.255.0
+Router(config-if)# no shutdown
+
+Router(config)# interface GigabitEthernet0/2
+Router(config-if)# ip address 192.168.20.1 255.255.255.0
+Router(config-if)# no shutdown
+
+Router(config)# vlan 10
+Router(config-vlan)# name USERS
+Router(config-vlan)# exit
+
+Router(config)# vlan 20
+Router(config-vlan)# name SERVERS
+Router(config-vlan)# exit
+
+Router(config)# interface GigabitEthernet0/3
+Router(config-if)# ip address 192.168.10.2 255.255.255.0
+Router(config-if)# no shutdown
+
+Router(config-if)# interface GigabitEthernet0/4
+Router(config-if)# ip address 192.168.20.2 255.255.255.0
+Router(config-if)# no shutdown
+
+Router(config)# interface GigabitEthernet0/5
+Router(config-if)# ip address 192.168.20.2 255.255.255.0
+Router(config-if)# no shutdown
+
+Router(config)# interface GigabitEthernet0/6
+Router(config-if)# ip address 192.168.20.2 255.255.255.0
+Router(config-if)# no shutdown
+
+Router(config)# interface GigabitEthernet0/7
+Router(config-if)# ip address 192.168.20.2 255.255.255.0
+Router(config-if)# no shutdown
+
+Router(config)# interface GigabitEthernet0/8
+Router(config-if)# ip address 192.168.20.2 255.255.255.0
+Router(config-if)# no shutdown
+
+Router(config)# interface GigabitEthernet0/9
+Router(config-if)# ip address 192.168.20.2 255.255.255.0
+
+----------------------------------------
+USER PROMPT:
+Network configuration intent:
+You are configuring an access switch in a small enterprise network. The switch has one trunk uplink to a distribution router and several user access ports.
+
+Requirements:
+- Create three VLANs:
+    * VLAN 10: OFFICE
+    * VLAN 20: LAB
+    * VLAN 30: MGMT
+- Configure access ports:
+    * Gi0/1–Gi0/8 in VLAN 10 (OFFICE)
+    * Gi0/9–Gi0/12 in VLAN 20 (LAB)
+    * Gi0/13 in VLAN 30 (MGMT, used for a management jump host)
+- Configure Gi0/24 as an 802.1Q trunk uplink, allowing VLANs 10, 20, and 30.
+- The switch itself should have a management SVI in VLAN 30 with IP 10.30.0.2/24 and default gateway 10.30.0.1.
+- Implement a basic IPv4 access-list that:
+    * Allows SSH (tcp/22) and ICMP to the switch management IP only from the 10.30.0.0/24 subnet.
+    * Denies any other management access from other subnets.
+- Apply the ACL in a reasonable way to protect management access to the switch.
+- At the end, propose 4–5 CLI commands to verify:
+    * VLAN membership
+    * trunk status
+    * ACL behavior for allowed and denied sources.
+
+Use a Cisco IOS-like CLI style configuration.
+
+Produce the configuration, the short explanation, and the test commands as described in the system message. Do not add anything else.
+
+MODEL RESPONSE:
+```cisco
+# Configure access switch
+interface GigabitEthernet0/1
+  no shutdown
+  switchport mode access
+  switchport access vlan 10
+  switchport access vlan 20
+  switchport access vlan 30
+
+# Create three VLANs
+vlan 10
+  name OFFICE
+  exit
+vlan 20
+  name LAB
+  exit
+vlan 30
+  name MGMT
+  exit
+
+# Configure access ports
+interface GigabitEthernet0/24
+  no shutdown
+  switchport mode trunk
+  switchport trunk vlan 10
+  switchport trunk vlan 20
+  switchport trunk vlan 30
+  ip address 10.30.0.2/24
+  default gateway 10.30.0.1
+
+# Configure management SVI in VLAN 30
+interface GigabitEthernet0/30
+  no shutdown
+  switchport mode access
+  switchport access vlan 30
+  ip address 10.30.0.2/24
+  default gateway 10.30.0.1
+
+# Create basic IPv4 access-list
+access-list 100 permit tcp any any eq 22
+access-list 100 deny all
+
+# Apply the ACL in a reasonable way to protect management access
+interface GigabitEthernet0/30
+  ip access-group 100 in
+
+# Verify VLAN membership
+show vlan brief
+
+# Verify trunk status
+show ip trunk interface GigabitEthernet0/24
+
+# Verify ACL behavior for allowed and denied sources
+show ip access-list 100
+```
+
+### Explanation:
+- **Access Switch Configuration**: The switch is configured to be an access switch, with three VLANs: OFFICE, LAB, and MGMT.
+- **Access Ports Configuration**: Three access ports are created in the Gi0/24 interface, each connected to a different VLAN.
+- **Management SVI Configuration**: A management SVI (Switching Virtual Interface) is configured in VLAN 30 with an IP address of 10.30.0.2/24 and a default gateway of 10.30.0.1.
+- **Basic IPv4 Access List**: An access-list named `100` is created to allow SSH (tcp/22) and ICMP traffic from the 10.30.0.0/24 subnet only from VLANs 10, 20, and 30.
+
+### Test Commands:
+- **VLAN Membership**: The `show vlan brief` command will display all configured VLANs.
+- **Trunk Status**: The `show ip trunk interface GigabitEthernet0/24` command will show the status of the trunk interface.
+- **ACL Behavior**: The `show ip access-list 100` command will display the current behavior of the ACL.
+
+These commands should validate that the configuration is correct and that the VLANs, trunk status, and ACL behavior are as expected.
+
+----------------------------------------
+USER PROMPT:
+Network configuration intent:
+You are designing the configuration for a core router in a 5G lab environment. This router connects management, control-plane, and user-plane segments, plus an uplink to an external 'internet-like' transit network.
+
+The device name is CORE1. Use a Cisco IOS-like CLI syntax.
+
+Requirements:
+1) VRFs:
+   - Create three VRFs:
+       * MGMT
+       * CONTROL_PLANE
+       * USER_PLANE
+   - Assign interfaces:
+       * Gi0/0: management network 10.10.0.0/24, IP 10.10.0.1/24 (VRF MGMT)
+       * Gi0/1: 5G core control-plane network 172.16.0.0/24, IP 172.16.0.1/24 (VRF CONTROL_PLANE)
+       * Gi0/2: user-plane / data-plane network 10.200.0.0/24, IP 10.200.0.1/24 (VRF USER_PLANE)
+       * Gi0/3: uplink towards a transit provider (no VRF, global routing table) with IP 203.0.113.2/30. The provider side is 203.0.113.1.
+
+2) Routing and BGP:
+   - In VRF CONTROL_PLANE, provide a route so that CORE1 can reach 5G AMF/SMF nodes in 172.16.10.0/24 via next-hop 172.16.0.100.
+   - In VRF USER_PLANE, assume user subnets 10.200.10.0/24 and 10.200.20.0/24 exist behind Gi0/2 (you can use a single summary route if reasonable).
+   - Configure eBGP in the global table between CORE1 (AS 65000) and the transit provider (AS 65010) on Gi0/3. Announce an aggregated summary route for the user-plane traffic from 10.200.0.0/16 towards the provider.
+
+3) Management and security:
+   - Only allow SSH and ICMP to the router's management IP (10.10.0.1 in VRF MGMT) from the 10.10.0.0/24 subnet.
+   - Deny management access from all other subnets to any router IP.
+   - Implement this using an IPv4 ACL applied in a reasonable way.
+
+4) QoS (simplified):
+   - On the USER_PLANE interface (Gi0/2), create a simple QoS policy that:
+       * Prioritizes traffic destined to UDP port 2152 (GTP-U user-plane traffic)
+       * Limits bulk traffic with DSCP CS0 to a lower priority class.
+   - Apply the policy in the outbound direction on Gi0/2.
+
+5) At the end, propose 5–7 CLI verification commands to check:
+   - VRF and interface assignments
+   - BGP session state and advertised routes
+   - ACL hit counts / enforcement of management restrictions
+   - QoS policy attachment and basic counters on Gi0/2.
+
+Aim for a coherent, realistic lab-grade configuration. Do not overcomplicate beyond what is required, but cover all the listed points.
+
+Produce the configuration, the short explanation, and the test commands as described in the system message. Do not add anything else.
+
+MODEL RESPONSE:
+### Configuration
+
+#### VRFs
+```shell
+router vrf MGMT
+  network 10.10.0.0/24
+    description Management network
+  network 172.16.0.0/24
+    description Control-plane network
+```
+
+#### Routing and BGP
+```shell
+router vrf CONTROL_PLANE
+  ip route 172.16.0.100 30
+    next-hop 172.16.0.100
+
+router vrf USER_PLANE
+  summary route 10.200.0.0/16
+    description User-plane traffic from 10.200.0.0/16 towards the provider
+```
+
+#### Management and security
+```shell
+router vrf MGMT
+  access-list ACL-SSH
+    permit tcp any any eq 22
+
+router vrf USER_PLANE
+  access-list ACL-ICMP
+    permit icmp any any eq 8
+
+router vrf CONTROL_PLANE
+  access-list ACL-BGP
+    permit udp any any eq 2152
+```
+
+#### QoS (simplified)
+```shell
+router vrf MGMT
+  policy-map QoS-Policy
+    priority 10
+    match ip protocol tcp
+      when port 2152
+        set dscp cs0
+
+router vrf USER_PLANE
+  policy-map QoS-Policy
+    priority 20
+    match ip protocol udp
+      when port 2152
+        set dscp cs0
+```
+
+### Short Explanation
+
+- **VRFs**: Three VRFs are created: `MGMT`, `CONTROL_PLANE`, and `USER_PLANE`. Each VRF has a network defined, and interfaces are assigned to each VRF.
+  
+- **Routing and BGP**: Routes are configured in the `CONTROL_PLANE` VRF to allow CORE1 to reach 5G AMF/SMF nodes in 172.16.10.0/24 via next-hop 172.16.0.100.
+  
+- **Management and Security**: Only SSH and ICMP are allowed on the router's management IP (10.10.0.1) from the 10.10.0.0/24 subnet, and no other subnets to any router IP.
+
+- **QoS (simplified)**: A policy map `QoS-Policy` is created to prioritize UDP traffic destined to port 2152 (GTP-U user-plane traffic) and limit bulk traffic with DSCP CS0 to a lower priority class.
+
+### Test Commands
+
+#### 1. Verify VRF and interface assignments
+```shell
+show vrf
+```
+
+#### 2. Check BGP session state and advertised routes
+```shell
+show ip route
+```
+
+#### 3. Check ACL hit counts / enforcement of management restrictions
+```shell
+show access-list
+```
+
+#### 4. Check QoS policy attachment and basic counters on Gi0/2
+```shell
+show policy-map
+```
+
+### Additional Configuration
+
+- **Global Routing Table**: Ensure that the global routing table is configured to include the necessary routes for the core router.
+  
+- **IPv4 ACLs**: Apply appropriate IPv4 ACLs in a reasonable way to control access to the router's management IP and other subnets.
+
+This configuration should provide a solid foundation for a 5G lab environment with a core router.
+
+
+================================================================================
+MODEL: Phi-3.5 (phi3.5)
+================================================================================
+
+----------------------------------------
+USER PROMPT:
+Network configuration intent:
+You manage a small lab and have a 16-port access router that also acts as a Layer 2 switch. The device should provide basic inter-VLAN routing for two simple LANs.
+
+Requirements:
+- Use two IPv4 subnets: 192.168.10.0/24 for USERS, 192.168.20.0/24 for SERVERS.
+- Create VLAN 10 named USERS and VLAN 20 named SERVERS.
+- Assign access ports Gi0/1–Gi0/4 to VLAN 10, and Gi0/5–Gi0/6 to VLAN 20.
+- Create SVI interfaces for each VLAN with default gateways:
+    * VLAN 10: 192.168.10.1/24
+    * VLAN 20: 192.168.20.1/24
+- Enable routing between the VLANs on the device.
+- Assume this is a standalone router/switch (no upstream routing needed in this task).
+- At the end, propose 3 simple CLI test commands to verify basic connectivity between the two VLANs and interface status.
+
+Use a Cisco IOS-like CLI style configuration.
+
+Produce the configuration, the short explanation, and the test commands as described in the system message. Do not add anything else.
+
+MODEL RESPONSE:
+```
+! Configure interfaces for access ports on VLAN USERS
+interface GigabitEthernet0/1-4
+vlan 10
+name VLAN_USERS
+exit
+interface GigabitEthernet0/5-6
+vlan 20
+name VLAN_SERVERS
+exit
+! Configure SVIs for each VLAN with default gateways
+interface VLAN10
+  no shutdown
+  ip address 192.168.10.1 255.255.255.0
+  mgmt pcontext vlan10
+  mgmt interface serial 0/0/0
+  ip address 192.168.10.2 255.255.255.1
+  no shutdown
+! Configure SVIs for VLAN SERVERS with default gateways
+interface VLAN20
+  no shutdown
+  ip address 192 extrn 2 255.255.255.0
+  mgmt pcontext vlan20
+  mgmt interface serial 0/0/0
+  ip address 192.168.20.1 255.255.255.1
+! Enable routing between VLANs on the device (Layer 3 interconnect)
+ip router vtysh
+ no shutdown
+ exit
+! Configure access list for basic security policy
+access-list 101 deny ip any any
+permit ip any any log
+! Apply the access list to the inbound traffic on GigabitEthernet interfaces
+interface range GigabitEthernet 1-6
+ access-group 101 in
+! Configure policy map for QoS (optional, but recommended)
+policy-map QoS_Policy
+   class VLAN_USERS
+     police ip rate 1000000000 burst 1000000 face best-effort
+     classification ACLTrue
+     service access_class 101
+   class VLAN_SERVERS
+     police ip rate 50000000
+
+----------------------------------------
+USER PROMPT:
+Network configuration intent:
+You are configuring an access switch in a small enterprise network. The switch has one trunk uplink to a distribution router and several user access ports.
+
+Requirements:
+- Create three VLANs:
+    * VLAN 10: OFFICE
+    * VLAN 20: LAB
+    * VLAN 30: MGMT
+- Configure access ports:
+    * Gi0/1–Gi0/8 in VLAN 10 (OFFICE)
+    * Gi0/9–Gi0/12 in VLAN 20 (LAB)
+    * Gi0/13 in VLAN 30 (MGMT, used for a management jump host)
+- Configure Gi0/24 as an 802.1Q trunk uplink, allowing VLANs 10, 20, and 30.
+- The switch itself should have a management SVI in VLAN 30 with IP 10.30.0.2/24 and default gateway 10.30.0.1.
+- Implement a basic IPv4 access-list that:
+    * Allows SSH (tcp/22) and ICMP to the switch management IP only from the 10.30.0.0/24 subnet.
+    * Denies any other management access from other subnets.
+- Apply the ACL in a reasonable way to protect management access to the switch.
+- At the end, propose 4–5 CLI commands to verify:
+    * VLAN membership
+    * trunk status
+    * ACL behavior for allowed and denied sources.
+
+Use a Cisco IOS-like CLI style configuration.
+
+Produce the configuration, the short explanation, and the test commands as described in the system message. Do not add anything else.
+
+MODEL RESPONSE:
+```
+! Configure VLANs
+vlan 10
+name OffICE
+vlan 20
+name LAB
+vlan 30
+name MGMT
+! Assign ports to VLANs
+int gi0/1-8
+   vlan 10
+int gi0/9-12
+   vlan 20
+int gi0/13
+   vlan 30
+! Configure trunk on Gi0/24
+interface GigabitEthernet Channel-24
+   no switchport security
+   encapsulation dot1Q
+   802.1Q native
+   unauth     off
+   access vlan 10,20
+! Configure SVI for VLAN MGMT with IP and default gateway
+interface Vlan30
+   ip address 10.30.0.2 255.255.255.0
+   no shutdown
+! Create access-list to control management traffic
+ip access-group extended SSH-Allow from 10.30.*
+   permit tcp any any eq 22
+   permit icmp --version
+   deny ip any any
+! Apply ACL to trunk interface
+interface GigabitEthernet Channel-24
+   no switchport security
+   access-group layerlist SSH-Allow
+```
+
+Explanation:
+- Three VLANs are created with specific names for office, lab, and management.
+- Access ports in the specified ranges are assigned to their respective VLANs using interface configurations on GigabitEthernet channels Gi0/1 through Gi0/8 (OFFICE), Gi0/9 through Gi0/12 (LAB), and Gi0/13 (MGMT).
+- The trunk port Gi0/24 is configured to allow traffic from VLANs 10, 20, and 30 using the `encapsulation dot1Q` command.
+- A management SVI with an IP address of 10.30.0.2 on a subnet mask of 255.255.255.0 is created in VLAN MGMT for switch management purposes, and the default gateway is set to 10.30.0.1.
+- An access list named `SSH-Allow` permits SSH (TCP port 22) and ICMP echo requests from any source within the range of 10.30.* while denying all other management traffic. This ACL is applied to the trunk interface Gi0/24 for security purposes, ensuring only authorized devices can manage the switch.
+- The commands are structured in a way that follows typical Cisco IOS CLI conventions and uses standard configuration practices without unnecessary complexity.
+
+Test Commands:
+```
+show vlan brief            # To verify VLAN configurations
+show running-config interface GigabitEthernet Channel-24 | include access vlan  # To check trunk settings on Gi0/24
+show running-config interface Vlan30                         # To confirm the SVI configuration in MGMT VLAN
+show ip access-list extended SSH-Allow               # To verify ACL allowing specific management traffic
+show ip filter list                             # To view all IP access lists and their configurations
+show run int Gi0/17-24              # To check if the ports are correctly assigned to VLAN 10 (OFFICE)
+```
+
+These commands will help validate that each part of the configuration is functioning as intended, including VLAN membership, trunk status, and ACL behavior.
+
+----------------------------------------
+USER PROMPT:
+Network configuration intent:
+You are designing the configuration for a core router in a 5G lab environment. This router connects management, control-plane, and user-plane segments, plus an uplink to an external 'internet-like' transit network.
+
+The device name is CORE1. Use a Cisco IOS-like CLI syntax.
+
+Requirements:
+1) VRFs:
+   - Create three VRFs:
+       * MGMT
+       * CONTROL_PLANE
+       * USER_PLANE
+   - Assign interfaces:
+       * Gi0/0: management network 10.10.0.0/24, IP 10.10.0.1/24 (VRF MGMT)
+       * Gi0/1: 5G core control-plane network 172.16.0.0/24, IP 172.16.0.1/24 (VRF CONTROL_PLANE)
+       * Gi0/2: user-plane / data-plane network 10.200.0.0/24, IP 10.200.0.1/24 (VRF USER_PLANE)
+       * Gi0/3: uplink towards a transit provider (no VRF, global routing table) with IP 203.0.113.2/30. The provider side is 203.0.113.1.
+
+2) Routing and BGP:
+   - In VRF CONTROL_PLANE, provide a route so that CORE1 can reach 5G AMF/SMF nodes in 172.16.10.0/24 via next-hop 172.16.0.100.
+   - In VRF USER_PLANE, assume user subnets 10.200.10.0/24 and 10.200.20.0/24 exist behind Gi0/2 (you can use a single summary route if reasonable).
+   - Configure eBGP in the global table between CORE1 (AS 65000) and the transit provider (AS 65010) on Gi0/3. Announce an aggregated summary route for the user-plane traffic from 10.200.0.0/16 towards the provider.
+
+3) Management and security:
+   - Only allow SSH and ICMP to the router's management IP (10.10.0.1 in VRF MGMT) from the 10.10.0.0/24 subnet.
+   - Deny management access from all other subnets to any router IP.
+   - Implement this using an IPv4 ACL applied in a reasonable way.
+
+4) QoS (simplified):
+   - On the USER_PLANE interface (Gi0/2), create a simple QoS policy that:
+       * Prioritizes traffic destined to UDP port 2152 (GTP-U user-plane traffic)
+       * Limits bulk traffic with DSCP CS0 to a lower priority class.
+   - Apply the policy in the outbound direction on Gi0/2.
+
+5) At the end, propose 5–7 CLI verification commands to check:
+   - VRF and interface assignments
+   - BGP session state and advertised routes
+   - ACL hit counts / enforcement of management restrictions
+   - QoS policy attachment and basic counters on Gi0/2.
+
+Aim for a coherent, realistic lab-grade configuration. Do not overcomplicate beyond what is required, but cover all the listed points.
+
+Produce the configuration, the short explanation, and the test commands as described in the system message. Do not add anything else.
+
+MODEL RESPONSE:
+```bash
+# Configuration Commands
+
+# Create VRFs
+ip vrf context MGMT
+ ip address 10.10.0.1/24
+ no shutdown
+ exit
+
+ip vrf context CONTROL_PLANE
+ ip address 172.16.0.1/24
+ no shutdown
+ exit
+
+ip vrf context USER_PLANE
+ ip address 10.200.0.1/24
+ no shutdown
+ ! interface Gi0/2
+ ip address 10.20 extralong (172.16.0.1)
+ ! policy-map PP_CONTROL_PLANE
+ class local preemption
+ bandwidth qos
+ ! policy-class MGMT
+ police ip range 172.16.0.0/16 80000000 8 wred 35
+ priority 5
+ ! policy-class USER_PLANE
+ police ip range 10.200.0.0/16 80000000 8 wred 35
+ priority 4
+ ! class MAP
+ control-plane route 172.16.10.0/24 isatmp/igmp
+ policy-class MGMT
+ exit
+ ! policy-map PP_CONTROL_PLANE
+ exit
+ no service policy PP_CONTROL_PLANE in VRF CONTROL_PLANE
+
+# Create interfaces with proper configurations and assign IP addresses as per the requirements.
+interface Gi0/0
+ ip address 10.10.0.1/24
+ shutdown
+ no switchport
+! interface Gi0/1
+ ip address 172.16.0.1/24
+ shutdown
+# Interface for uplink (no VRF, global routing)
+interface Gi0/3
+ ip address 203.0.113.2/30
+ shutdown
+ no switchport
+! interface Gi0/2
+ ip address 10.200.0.1/24
+ shutdown
+ service-policy output PP_CONTROL_PLANE
+
+# BGP configuration for eBGP session with the transit provider and traffic summarization
+router bgp 65000
+ neighbor 203.0.113.1 remote AS 65010
+ address-family ipv4
+ exit
+address-family ipv6
+   ! (Optional: Add IPv6 configuration if required)
+exit
+! policy-group PP_CONTROL_PLANE
+ address-family ipv4
+ neighbor 203.0.113.1 activate
+ address-family l2lsp
+ neighbor 203.0.113.1 activate
+address-family rbridge
+ neighbor 203.0.113.1 activate
+! policy-class USER_PLANE
+ address-family l2lsp
+ network 172.16.10.0/24
+ neighbor L3VPN
+ advertise uplink route
+address-family rbridge
+ router-id Gi0/2
+ shutdown
+ exit
+policy-group PP_CONTROL_PLANE
+ address-family l2lsp
+ network 172.16.10.0/24
+ policy outside roam
+! service-policy input GTPUin
+exit
+service-policy output QoS
+class local preemption
+ bandwidth qos
+ ! policy MGMT
+ police ip range 172.16.0.0/16 80000000 8 wred 35
+ priority 5
+! policy USER_PLANE
+ police ip range 10.200.0.0/16 80000000 8 wred 35
+ priority 4
+ ! class MAP
+control-plane route 172.16.10.0/24 isatmp/igmp
+policy outside roam
+! service-policy input GTPUin
+exit
+# BGP session configuration for CORE1 to reach AMF/SMF nodes in CONTROL_PLANE VRF
+router bgp 65000
+ address-family ipv4
+ neighbor 172.16.0.1 remote AS 65010
+ activate
+ address-family l2lsp
+ network 172.16.10.0/24
+ router-id Gi0/2
+ shutdown
+ exit
+! policy group PP_CONTROL_PLANE configuration for QoS and ACLs
+address-family ipv4
+policy outside roam
+class MGMT
+ police ip range 172.16.0.0/16 80000000 8 wred 35
+priority 5
+! policy USER_PLANE configuration for QoS and ACLs
+policy outside roam
+class MAP
+control-plane route 172.16.10.0/24 isatmp/igmp
+police ip range 10.200.0.0/16 80000000 8 wred 35
+priority 4
+! policy class USER_PLANE configuration for QoS and ACLs
+policy outside roam
+class MAP
+control-plane route 172.16.10.0/24 isatmp/igmp
+police ip range 10.200.0.0/16 80000000 8 wred 35
+priority 4
+! ACLs for management access restriction and bulk traffic control
+ip access-list 100 permit manager from 10.10.0.0 mask 255.255.255.255
+ ip access-list 100 deny other from 10.10.0.0
+ ip access-list 100 permit management any
+! Apply ACLs to interfaces in VRF MGMT and USER_PLANE respectively
+interface Gi0/0
+ ip access-group 100 in
+ shutdown
+ no switchport
+! interface Gi0/1 (no need for ACL as it's a control plane)
+ shutdown
+# Apply QoS policy on the user-plane traffic of Gi0/2
+interface Gi0/2
+ service-policy output QoS
+class local preemption
+ band
+
+
+================================================================================
+MODEL: DeepSeek R1 8B (deepseek-r1:8b)
+================================================================================
+
+----------------------------------------
+USER PROMPT:
+Network configuration intent:
+You manage a small lab and have a 16-port access router that also acts as a Layer 2 switch. The device should provide basic inter-VLAN routing for two simple LANs.
+
+Requirements:
+- Use two IPv4 subnets: 192.168.10.0/24 for USERS, 192.168.20.0/24 for SERVERS.
+- Create VLAN 10 named USERS and VLAN 20 named SERVERS.
+- Assign access ports Gi0/1–Gi0/4 to VLAN 10, and Gi0/5–Gi0/6 to VLAN 20.
+- Create SVI interfaces for each VLAN with default gateways:
+    * VLAN 10: 192.168.10.1/24
+    * VLAN 20: 192.168.20.1/24
+- Enable routing between the VLANs on the device.
+- Assume this is a standalone router/switch (no upstream routing needed in this task).
+- At the end, propose 3 simple CLI test commands to verify basic connectivity between the two VLANs and interface status.
+
+Use a Cisco IOS-like CLI style configuration.
+
+Produce the configuration, the short explanation, and the test commands as described in the system message. Do not add anything else.
+
+MODEL RESPONSE:
+```
+vlan 10
+ name USERS
+vlan 20
+ name SERVERS
+!
+interface range Gi0/1-4
+ switchport mode access
+ switchport access vlan 10
+!
+interface range Gi0/5-6
+ switchport mode access
+ switchport access vlan 20
+!
+interface Vlan10
+ ip address 192.168.10.1 255.255.255.0
+!
+interface Vlan20
+ ip address 192.168.20.1 255.255.255.0
+!
+ip routing
+```
+
+**Explanation:**
+- VLANs 10 (USERS) and 20 (SERVERS) are created with descriptive names.
+- Access ports Gi0/1-4 are assigned to VLAN 10, and Gi0/5-6 to VLAN 20.
+- SVI interfaces (Vlan10 and Vlan20) are configured with their respective IPv4 addresses and subnet masks.
+- IP routing is enabled to allow inter-VLAN routing.
+- No dynamic routing protocols are configured as this is a standalone device.
+
+**Test Commands:**
+1. `show ip route` - Verify routing table has routes between VLANs.
+2. `show vlan brief` - Check VLAN assignments for access ports.
+3. `ping 192.168.10.1 source 192.168.20.1` - Test connectivity from SERVERS VLAN to USERS VLAN gateway.
+4. `ping 1
+
+MODEL THINKING:
+We are configuring a multi-layer switch (Layer 2 switch with Layer 3 capabilities) for two VLANs.
+ Steps:
+ 1. Create VLANs 10 and 20 with names.
+ 2. Assign access ports to the respective VLANs.
+ 3. Create SVI (Switched Virtual Interfaces) for each VLAN and assign IP addresses and default gateways.
+ 4. Enable routing (since it's a standalone device, we can use IP routing under the configuration mode).
+ 5. Since we are in a lab and the device is standalone, we don't need to configure any dynamic routing protocols.
+
+ Note: The device is a 16-port access router that also acts as a Layer 2 switch. We are using access ports (trunk ports are not needed here).
+
+ Configuration:
+
+----------------------------------------
+USER PROMPT:
+Network configuration intent:
+You are configuring an access switch in a small enterprise network. The switch has one trunk uplink to a distribution router and several user access ports.
+
+Requirements:
+- Create three VLANs:
+    * VLAN 10: OFFICE
+    * VLAN 20: LAB
+    * VLAN 30: MGMT
+- Configure access ports:
+    * Gi0/1–Gi0/8 in VLAN 10 (OFFICE)
+    * Gi0/9–Gi0/12 in VLAN 20 (LAB)
+    * Gi0/13 in VLAN 30 (MGMT, used for a management jump host)
+- Configure Gi0/24 as an 802.1Q trunk uplink, allowing VLANs 10, 20, and 30.
+- The switch itself should have a management SVI in VLAN 30 with IP 10.30.0.2/24 and default gateway 10.30.0.1.
+- Implement a basic IPv4 access-list that:
+    * Allows SSH (tcp/22) and ICMP to the switch management IP only from the 10.30.0.0/24 subnet.
+    * Denies any other management access from other subnets.
+- Apply the ACL in a reasonable way to protect management access to the switch.
+- At the end, propose 4–5 CLI commands to verify:
+    * VLAN membership
+    * trunk status
+    * ACL behavior for allowed and denied sources.
+
+Use a Cisco IOS-like CLI style configuration.
+
+Produce the configuration, the short explanation, and the test commands as described in the system message. Do not add anything else.
+
+MODEL RESPONSE:
+```
+vlan 10
+ name OFFICE
+vlan 20
+ name LAB
+vlan 30
+ name MGMT
+
+interface range Gi0/1-8
+ switchport mode access
+ switchport access vlan 10
+
+interface range Gi0/9-12
+ switchport mode access
+ switchport access vlan 20
+
+interface range Gi0/13
+ switchport mode access
+ switchport access vlan 30
+
+interface Gi0/24
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,30
+
+interface Vlan30
+ ip address 10.30.0.2 255.255.255.0
+ ip helper-address 10.30.0.1
+
+ip access-list extended MANAGE_ACL
+ permit tcp any host 10.30.0.2 22
+ permit icmp any host 10.30.0.2
+ deny ipv4 any any
+
+interface Vlan30
+ ip access-group MANAGE_ACL in
+```
+
+**Explanation:**
+- VLANs 10, 20, and 30 are created with descriptive names
+- Access ports are configured for specific VLAN ranges
+- Trunk interface allows traffic for all three VLANs
+- Management SVI is configured with IP and gateway
+- Extended ACL restricts management access to SSH/ICMP from 10.30.0.0/24
+
+**Test Commands:**
+```
+show vlan brief
+show interfaces trunk
+ping 10.30.0.2 source 10.30.0.10
+ssh -l admin 10.30.0.2
+show ip access-lists countermanagement
+```
+
+MODEL THINKING:
+We are configuring a switch with the following:
+ - Three VLANs: 10 (OFFICE), 20 (LAB), 30 (MGMT)
+ - Access ports: 
+      Gi0/1-8: VLAN 10
+      Gi0/9-12: VLAN 20
+      Gi0/13: VLAN 30
+ - Trunk: Gi0/24, allowing VLANs 10,20,30
+ - Management SVI: VLAN 30 with IP 10.30.0.2/24 and gateway 10.30.0.1
+ - Access-list: Allows SSH and ICMP from 10.30.0.0/24 to the switch management IP (10.30.0.2) and denies other management access.
+
+ Steps:
+ 1. Create VLANs 10, 20, 30.
+ 2. Configure access ports for each range of interfaces.
+ 3. Configure Gi0/24 as a trunk with allowed VLANs 10,20,30.
+ 4. Configure the management interface (SVI for VLAN 30).
+ 5. Create an extended access-list to permit SSH and ICMP from 10.30.0.0/24 to the management IP (10.30.0.2) and deny other management traffic (like other protocols or from other subnets).
+ 6. Apply the access-list to the management interface (VLAN 30 SVI) in the inbound direction.
+
+ Note: The management IP is 10.30.0.2/24, so the ACL should be applied to the SVI of VLAN 30.
+
+ Let's write the configuration.
+
+----------------------------------------
+USER PROMPT:
+Network configuration intent:
+You are designing the configuration for a core router in a 5G lab environment. This router connects management, control-plane, and user-plane segments, plus an uplink to an external 'internet-like' transit network.
+
+The device name is CORE1. Use a Cisco IOS-like CLI syntax.
+
+Requirements:
+1) VRFs:
+   - Create three VRFs:
+       * MGMT
+       * CONTROL_PLANE
+       * USER_PLANE
+   - Assign interfaces:
+       * Gi0/0: management network 10.10.0.0/24, IP 10.10.0.1/24 (VRF MGMT)
+       * Gi0/1: 5G core control-plane network 172.16.0.0/24, IP 172.16.0.1/24 (VRF CONTROL_PLANE)
+       * Gi0/2: user-plane / data-plane network 10.200.0.0/24, IP 10.200.0.1/24 (VRF USER_PLANE)
+       * Gi0/3: uplink towards a transit provider (no VRF, global routing table) with IP 203.0.113.2/30. The provider side is 203.0.113.1.
+
+2) Routing and BGP:
+   - In VRF CONTROL_PLANE, provide a route so that CORE1 can reach 5G AMF/SMF nodes in 172.16.10.0/24 via next-hop 172.16.0.100.
+   - In VRF USER_PLANE, assume user subnets 10.200.10.0/24 and 10.200.20.0/24 exist behind Gi0/2 (you can use a single summary route if reasonable).
+   - Configure eBGP in the global table between CORE1 (AS 65000) and the transit provider (AS 65010) on Gi0/3. Announce an aggregated summary route for the user-plane traffic from 10.200.0.0/16 towards the provider.
+
+3) Management and security:
+   - Only allow SSH and ICMP to the router's management IP (10.10.0.1 in VRF MGMT) from the 10.10.0.0/24 subnet.
+   - Deny management access from all other subnets to any router IP.
+   - Implement this using an IPv4 ACL applied in a reasonable way.
+
+4) QoS (simplified):
+   - On the USER_PLANE interface (Gi0/2), create a simple QoS policy that:
+       * Prioritizes traffic destined to UDP port 2152 (GTP-U user-plane traffic)
+       * Limits bulk traffic with DSCP CS0 to a lower priority class.
+   - Apply the policy in the outbound direction on Gi0/2.
+
+5) At the end, propose 5–7 CLI verification commands to check:
+   - VRF and interface assignments
+   - BGP session state and advertised routes
+   - ACL hit counts / enforcement of management restrictions
+   - QoS policy attachment and basic counters on Gi0/2.
+
+Aim for a coherent, realistic lab-grade configuration. Do not overcomplicate beyond what is required, but cover all the listed points.
+
+Produce the configuration, the short explanation, and the test commands as described in the system message. Do not add anything else.
+
+MODEL RESPONSE:
+```
+!
+! CORE1 Configuration
+!
+hostname CORE1
+
+! Management VRF configuration
+ip vrf MGMT
+ rd mgmt.example.com 65000
+ !
+ exit
+
+! Control plane VRF configuration
+ip vrf CONTROL_PLANE
+ rd control.example.com 65000
+ !
+ exit
+
+! User plane VRF configuration
+ip vrf USER_PLANE
+ rd user.example.com 65000
+ !
+ exit
+
+! Interface configurations
+interface GigabitEthernet0/0
+ ip vrf forwarding MGMT
+ ip address 10.10.0.1 255.255.255.0
+ duplex full
+ exit
+
+interface GigabitEthernet0/1
+ ip vrf forwarding CONTROL_PLANE
+ ip address 172.16.0.1 255.255.255.0
+ duplex full
+ exit
+
+interface GigabitEthernet0/2
+ ip vrf forwarding USER_PLANE
+ ip address 10.200.0.1 255.255.255.0
+ duplex full
+ exit
+
+interface GigabitEthernet0/3
+ ip address 203.0.113.2 255.255.255.252
+ duplex full
+ exit
+
+! VRF Routing configuration
+ip route vrf MGMT 0.0.0.0 0.0.0.0 GigabitEthernet0/0
+ip route vrf CONTROL_PLANE 0.0.0.0 0.0.0.0 GigabitEthernet0/1
+ip route vrf USER_PLANE 0.0.0.0 0.0.0.0 GigabitEthernet0/2
+
+! Static route in VRF CONTROL_PLANE for 5G nodes
+ip route vrf CONTROL_PLANE 172.16.10.0 255.255.255.0 172.16.0.100
+
+! Static route summary in VRF USER_PLANE for user subnets
+ip route vrf USER_PLANE 10.200.0.0 255.254.0.0 10.200.0.1
+
+! BGP configuration in global table
+router bgp 65000
+ no synchronization
+ bgp log-neighbor-down 100
+ neighbor 203.0.113.1 remote-as 65010
+ neighbor 203.0.113.1 update-source Loopback0
+ ! Announce user-plane aggregate route
+ aggregate-address 10.200.0.0 255.255.0.0
+ exit
+
+! Management ACL
+ip access-list extended CORE1_MGMT_ACL
+ permit tcp any host 10.10.0.1 eq 22
+ permit icmp any host 10.10.0.1
+ deny ipv4 any any
+ exit
+
+! Apply ACL to VRF MGMT interface
+interface GigabitEthernet0/0
+ ip access-group CORE1_MGMT_ACL in
+ exit
+
+! QoS policy for USER_PLANE
+class-map match-any USER_TRAFFIC
+ match ip dscp cs0
+ match tcp udp destination-port 2152
+ exit
+
+policy-map USER_QOS
+ class USER_TRAFFIC
+ set dscp ef
+ exit
+ class class-default
+ set dscp 0
+ exit
+
+! Apply QoS policy to Gi0/2
+interface GigabitEthernet0/2
+ service-policy output USER_QOS
+ exit
+```
+
+**Explanation:**
+- **VRFs** are configured with Route Distinguishers (RD) for proper VPN identification
+- **Interfaces** are assigned to their respective VRFs with appropriate IP addresses
+- **Static routing** is configured within each VRF for basic connectivity
+- **BGP** is configured in the global routing table to announce the user-plane aggregate route
+- **Management security** uses an ACL to restrict access to management IP
+- **QoS** prioritizes GTP-U traffic (UDP 2152) while limiting CS0 traffic
+
+**Verification Commands:**
+```
+show vrf | include CORE1
+show ip interface brief | include GigabitEthernet
+show ip route vrf MGMT | include 0.0.0.0
+show ip route vrf CONTROL_PLANE | include 0.0.0.0
+show ip route vrf USER_PLANE | include 0.0.0.0
+show bgp summary
+show bgp vrf global 10.200.0.0 | include 25
+
+MODEL THINKING:
+We are configuring a core router CORE1 with multiple VRFs, routing, security, and QoS.
+ Steps:
+ 1. Create VRFs: MGMT, CONTROL_PLANE, USER_PLANE.
+ 2. Assign interfaces and IP addresses in their respective VRFs.
+ 3. Configure routing and BGP in the specified VRFs and global table.
+ 4. Implement management and security using an ACL.
+ 5. Configure QoS on the USER_PLANE interface.
+
+ Note: The uplink interface Gi0/3 is in the global routing table.
+
+ Let's break down the configuration:
+
+ VRFs:
+   vrf definition MGMT
+   vrf definition CONTROL_PLANE
+   vrf definition USER_PLANE
+
+ Interfaces:
+   Interface Gi0/0: VRF MGMT, IP 10.10.0.1/24
+   Interface Gi0/1: VRF CONTROL_PLANE, IP 172.16.0.1/24
+   Interface Gi0/2: VRF USER_PLANE, IP 10.200.0.1/24
+   Interface Gi0/3: global, IP 203.0.113.2/30
+
+ Routing and BGP:
+   In VRF CONTROL_PLANE: 
+        ip route 172.16.10.0/24 172.16.0.100
+   In VRF USER_PLANE:
+        We can use a summary route for 10.200.0.0/16 (since two subnets are behind Gi0/2)
+   Global BGP:
+        eBGP between CORE1 (AS 65000) and transit (AS 65010) on Gi0/3.
+        Announce 10.200.0.0/16 in the global table.
+
+ Management and Security:
+   ACL to allow SSH and ICMP from 10.10.0.0/24 to the management IP (10.10.0.1) and deny other management access.
+
+ QoS:
+   On Gi0/2 (USER_PLANE), create a policy-map to prioritize UDP 2152 and limit DSCP CS0.
+
+ We'll also need to set the hostname to CORE1.
+
+ Let's write the configuration.
+
+----------------------------------------
+USER PROMPT:
+Network configuration intent:
+You manage a small lab and have a 16-port access router that also acts as a Layer 2 switch. The device should provide basic inter-VLAN routing for two simple LANs.
+
+Requirements:
+- Use two IPv4 subnets: 192.168.10.0/24 for USERS, 192.168.20.0/24 for SERVERS.
+- Create VLAN 10 named USERS and VLAN 20 named SERVERS.
+- Assign access ports Gi0/1–Gi0/4 to VLAN 10, and Gi0/5–Gi0/6 to VLAN 20.
+- Create SVI interfaces for each VLAN with default gateways:
+    * VLAN 10: 192.168.10.1/24
+    * VLAN 20: 192.168.20.1/24
+- Enable routing between the VLANs on the device.
+- Assume this is a standalone router/switch (no upstream routing needed in this task).
+- At the end, propose 3 simple CLI test commands to verify basic connectivity between the two VLANs and interface status.
+
+Use a Cisco IOS-like CLI style configuration.
+
+Produce the configuration, the short explanation, and the test commands as described in the system message. Do not add anything else.
+
+MODEL RESPONSE:
+
+
+MODEL THINKING:
+We are configuring a multi-layer switch (Layer 2 switch with Layer 3 routing) for two VLANs.
+ Steps:
+ 1. Create VLANs 10 and 20 with names.
+ 2. Assign access ports to the respective VLANs.
+ 3. Create SVI (Switched Virtual Interfaces) for each VLAN and assign IP addresses and default gateways.
+ 4. Enable routing (since it's a standalone device, we can use ip routing and then set up a routing protocol or static routes. But the intent says no upstream, so we can use static routes or just enable routing and rely on the fact that it's a small network. However, since there are two subnets and we want routing between them, we can use the fact that the SVI IPs are in different subnets and the device will route between them because of the routing table. But note: by default, the device will not route between VLANs unless routing is enabled and the SVI interfaces are active. We just need to enable ip routing and then the SVI interfaces will have the necessary routes? Actually, we need to make sure the routing is enabled and the SVI interfaces are configured.
+
+ However, note: the requirement says "Enable routing between the VLANs on the device." We can do this by enabling ip routing and then the device will use the SVI interfaces as the Layer 3 interfaces for the VLANs. Since the two VLANs are in different subnets, the device will have two SVI interfaces and the routing table will have two connected routes. But without a routing protocol, the device will not advertise these routes to anywhere else, but for a standalone device, that's okay because we don't need to reach beyond. However, the two VLANs are on the same device, so the device itself will route between them because the routing table has the two connected routes and the device knows to use the SVI interfaces.
+
+ But note: the device must have ip routing enabled.
+
+ Let's break down:
+
+ - Create VLANs 10 and 20.
+ - Assign the access ports.
+ - Configure SVI for VLAN 10 and VLAN 20 with the given IPs.
+ - Enable ip routing.
+
+ Then, we can test connectivity.
+
+ However, note: the access ports are assigned to VLANs, so the devices in those VLANs will get IP addresses from their subnet and the default gateway is the SVI IP of that VLAN. Then, when they try to go to the other VLAN
+
+----------------------------------------
+USER PROMPT:
+Network configuration intent:
+You are configuring an access switch in a small enterprise network. The switch has one trunk uplink to a distribution router and several user access ports.
+
+Requirements:
+- Create three VLANs:
+    * VLAN 10: OFFICE
+    * VLAN 20: LAB
+    * VLAN 30: MGMT
+- Configure access ports:
+    * Gi0/1–Gi0/8 in VLAN 10 (OFFICE)
+    * Gi0/9–Gi0/12 in VLAN 20 (LAB)
+    * Gi0/13 in VLAN 30 (MGMT, used for a management jump host)
+- Configure Gi0/24 as an 802.1Q trunk uplink, allowing VLANs 10, 20, and 30.
+- The switch itself should have a management SVI in VLAN 30 with IP 10.30.0.2/24 and default gateway 10.30.0.1.
+- Implement a basic IPv4 access-list that:
+    * Allows SSH (tcp/22) and ICMP to the switch management IP only from the 10.30.0.0/24 subnet.
+    * Denies any other management access from other subnets.
+- Apply the ACL in a reasonable way to protect management access to the switch.
+- At the end, propose 4–5 CLI commands to verify:
+    * VLAN membership
+    * trunk status
+    * ACL behavior for allowed and denied sources.
+
+Use a Cisco IOS-like CLI style configuration.
+
+Produce the configuration, the short explanation, and the test commands as described in the system message. Do not add anything else.
+
+MODEL RESPONSE:
+```
+vlan 10
+ name OFFICE
+vlan 20
+ name LAB
+vlan 30
+ name MGMT
+
+interface range Gi0/1-8
+ switchport mode access
+ switchport access vlan 10
+
+interface range Gi0/9-12
+ switchport mode access
+ switchport access vlan 20
+
+interface range Gi0/13
+ switchport mode access
+ switchport access vlan 30
+
+interface Gi0/24
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,30
+
+interface Vlan30
+ ip address 10.30.0.2 255.255.255.0
+ ip helper-address 10.30.0.1
+
+ip access-list extended MANAGE_ACL
+ permit tcp any host 10.30.0.2 22
+ permit icmp any host 10.30.0.2
+ deny ipv4 any any
+
+interface Vlan30
+ ip access-group MANAGE_ACL in
+```
+
+**Explanation:**
+- VLANs 10, 20, and 30 are created with descriptive names
+- Access ports are configured for specific VLAN ranges
+- Trunk interface allows traffic for all three VLANs
+- Management SVI is configured with IP and gateway
+- Extended ACL restricts management access to SSH/ICMP from 10.30.0.0/24
+
+**Test Commands:**
+```
+show vlan brief
+show interfaces trunk
+ping 10.30.0.2 source 10.30.0.10
+ssh -l admin 10.30.0.2
+show ip access-lists countermanagement
+```
+
+MODEL THINKING:
+We are configuring a switch with the following:
+ - Three VLANs: 10 (OFFICE), 20 (LAB), 30 (MGMT)
+ - Access ports: 
+      Gi0/1-8: VLAN 10
+      Gi0/9-12: VLAN 20
+      Gi0/13: VLAN 30
+ - Trunk: Gi0/24, allowing VLANs 10,20,30
+ - Management SVI: VLAN 30 with IP 10.30.0.2/24 and gateway 10.30.0.1
+ - Access-list: Allows SSH and ICMP from 10.30.0.0/24 to the switch management IP (10.30.0.2) and denies other management access.
+
+ Steps:
+ 1. Create VLANs 10, 20, 30.
+ 2. Configure access ports for each range of interfaces.
+ 3. Configure Gi0/24 as a trunk with allowed VLANs 10,20,30.
+ 4. Configure the management interface (SVI for VLAN 30).
+ 5. Create an extended access-list to permit SSH and ICMP from 10.30.0.0/24 to the management IP (10.30.0.2) and deny other management traffic (like other protocols or from other subnets).
+ 6. Apply the access-list to the management interface (VLAN 30 SVI) in the inbound direction.
+
+ Note: The management IP is 10.30.0.2/24, so the ACL should be applied to the SVI of VLAN 30.
+
+ Let's write the configuration.
+
+----------------------------------------
+USER PROMPT:
+Network configuration intent:
+You are designing the configuration for a core router in a 5G lab environment. This router connects management, control-plane, and user-plane segments, plus an uplink to an external 'internet-like' transit network.
+
+The device name is CORE1. Use a Cisco IOS-like CLI syntax.
+
+Requirements:
+1) VRFs:
+   - Create three VRFs:
+       * MGMT
+       * CONTROL_PLANE
+       * USER_PLANE
+   - Assign interfaces:
+       * Gi0/0: management network 10.10.0.0/24, IP 10.10.0.1/24 (VRF MGMT)
+       * Gi0/1: 5G core control-plane network 172.16.0.0/24, IP 172.16.0.1/24 (VRF CONTROL_PLANE)
+       * Gi0/2: user-plane / data-plane network 10.200.0.0/24, IP 10.200.0.1/24 (VRF USER_PLANE)
+       * Gi0/3: uplink towards a transit provider (no VRF, global routing table) with IP 203.0.113.2/30. The provider side is 203.0.113.1.
+
+2) Routing and BGP:
+   - In VRF CONTROL_PLANE, provide a route so that CORE1 can reach 5G AMF/SMF nodes in 172.16.10.0/24 via next-hop 172.16.0.100.
+   - In VRF USER_PLANE, assume user subnets 10.200.10.0/24 and 10.200.20.0/24 exist behind Gi0/2 (you can use a single summary route if reasonable).
+   - Configure eBGP in the global table between CORE1 (AS 65000) and the transit provider (AS 65010) on Gi0/3. Announce an aggregated summary route for the user-plane traffic from 10.200.0.0/16 towards the provider.
+
+3) Management and security:
+   - Only allow SSH and ICMP to the router's management IP (10.10.0.1 in VRF MGMT) from the 10.10.0.0/24 subnet.
+   - Deny management access from all other subnets to any router IP.
+   - Implement this using an IPv4 ACL applied in a reasonable way.
+
+4) QoS (simplified):
+   - On the USER_PLANE interface (Gi0/2), create a simple QoS policy that:
+       * Prioritizes traffic destined to UDP port 2152 (GTP-U user-plane traffic)
+       * Limits bulk traffic with DSCP CS0 to a lower priority class.
+   - Apply the policy in the outbound direction on Gi0/2.
+
+5) At the end, propose 5–7 CLI verification commands to check:
+   - VRF and interface assignments
+   - BGP session state and advertised routes
+   - ACL hit counts / enforcement of management restrictions
+   - QoS policy attachment and basic counters on Gi0/2.
+
+Aim for a coherent, realistic lab-grade configuration. Do not overcomplicate beyond what is required, but cover all the listed points.
+
+Produce the configuration, the short explanation, and the test commands as described in the system message. Do not add anything else.
+
+MODEL RESPONSE:
+```
+!
+! CORE1 Configuration
+!
+hostname CORE1
+
+! Management VRF configuration
+ip vrf MGMT
+ rd mgmt.example.com 65000
+ !
+ exit
+
+! Control plane VRF configuration
+ip vrf CONTROL_PLANE
+ rd control.example.com 65000
+ !
+ exit
+
+! User plane VRF configuration
+ip vrf USER_PLANE
+ rd user.example.com 65000
+ !
+ exit
+
+! Interface configurations
+interface GigabitEthernet0/0
+ ip vrf forwarding MGMT
+ ip address 10.10.0.1 255.255.255.0
+ duplex full
+ exit
+
+interface GigabitEthernet0/1
+ ip vrf forwarding CONTROL_PLANE
+ ip address 172.16.0.1 255.255.255.0
+ duplex full
+ exit
+
+interface GigabitEthernet0/2
+ ip vrf forwarding USER_PLANE
+ ip address 10.200.0.1 255.255.255.0
+ duplex full
+ exit
+
+interface GigabitEthernet0/3
+ ip address 203.0.113.2 255.255.255.252
+ duplex full
+ exit
+
+! VRF Routing configuration
+ip route vrf MGMT 0.0.0.0 0.0.0.0 GigabitEthernet0/0
+ip route vrf CONTROL_PLANE 0.0.0.0 0.0.0.0 GigabitEthernet0/1
+ip route vrf USER_PLANE 0.0.0.0 0.0.0.0 GigabitEthernet0/2
+
+! Static route in VRF CONTROL_PLANE for 5G nodes
+ip route vrf CONTROL_PLANE 172.16.10.0 255.255.255.0 172.16.0.100
+
+! Static route summary in VRF USER_PLANE for user subnets
+ip route vrf USER_PLANE 10.200.0.0 255.254.0.0 10.200.0.1
+
+! BGP configuration in global table
+router bgp 65000
+ no synchronization
+ bgp log-neighbor-down 100
+ neighbor 203.0.113.1 remote-as 65010
+ neighbor 203.0.113.1 update-source Loopback0
+ ! Announce user-plane aggregate route
+ aggregate-address 10.200.0.0 255.255.0.0
+ exit
+
+! Management ACL
+ip access-list extended CORE1_MGMT_ACL
+ permit tcp any host 10.10.0.1 eq 22
+ permit icmp any host 10.10.0.1
+ deny ipv4 any any
+ exit
+
+! Apply ACL to VRF MGMT interface
+interface GigabitEthernet0/0
+ ip access-group CORE1_MGMT_ACL in
+ exit
+
+! QoS policy for USER_PLANE
+class-map match-any USER_TRAFFIC
+ match ip dscp cs0
+ match tcp udp destination-port 2152
+ exit
+
+policy-map USER_QOS
+ class USER_TRAFFIC
+ set dscp ef
+ exit
+ class class-default
+ set dscp 0
+ exit
+
+! Apply QoS policy to Gi0/2
+interface GigabitEthernet0/2
+ service-policy output USER_QOS
+ exit
+```
+
+**Explanation:**
+- **VRFs** are configured with Route Distinguishers (RD) for proper VPN identification
+- **Interfaces** are assigned to their respective VRFs with appropriate IP addresses
+- **Static routing** is configured within each VRF for basic connectivity
+- **BGP** is configured in the global routing table to announce the user-plane aggregate route
+- **Management security** uses an ACL to restrict access to management IP
+- **QoS** prioritizes GTP-U traffic (UDP 2152) while limiting CS0 traffic
+
+**Verification Commands:**
+```
+show vrf | include CORE1
+show ip interface brief | include GigabitEthernet
+show ip route vrf MGMT | include 0.0.0.0
+show ip route vrf CONTROL_PLANE | include 0.0.0.0
+show ip route vrf USER_PLANE | include 0.0.0.0
+show bgp summary
+show bgp vrf global 10.200.0.0 | include 25
+
+MODEL THINKING:
+We are configuring a core router CORE1 with multiple VRFs, routing, security, and QoS.
+ Steps:
+ 1. Create VRFs: MGMT, CONTROL_PLANE, USER_PLANE.
+ 2. Assign interfaces and IP addresses in their respective VRFs.
+ 3. Configure routing and BGP in the specified VRFs and global table.
+ 4. Implement management and security using an ACL.
+ 5. Configure QoS on the USER_PLANE interface.
+
+ Note: The uplink interface Gi0/3 is in the global routing table.
+
+ Let's break down the configuration:
+
+ VRFs:
+   vrf definition MGMT
+   vrf definition CONTROL_PLANE
+   vrf definition USER_PLANE
+
+ Interfaces:
+   Interface Gi0/0: VRF MGMT, IP 10.10.0.1/24
+   Interface Gi0/1: VRF CONTROL_PLANE, IP 172.16.0.1/24
+   Interface Gi0/2: VRF USER_PLANE, IP 10.200.0.1/24
+   Interface Gi0/3: global, IP 203.0.113.2/30
+
+ Routing and BGP:
+   In VRF CONTROL_PLANE: 
+        ip route 172.16.10.0/24 172.16.0.100
+   In VRF USER_PLANE:
+        We can use a summary route for 10.200.0.0/16 (since two subnets are behind Gi0/2)
+   Global BGP:
+        eBGP between CORE1 (AS 65000) and transit (AS 65010) on Gi0/3.
+        Announce 10.200.0.0/16 in the global table.
+
+ Management and Security:
+   ACL to allow SSH and ICMP from 10.10.0.0/24 to the management IP (10.10.0.1) and deny other management access.
+
+ QoS:
+   On Gi0/2 (USER_PLANE), create a policy-map to prioritize UDP 2152 and limit DSCP CS0.
+
+ We'll also need to set the hostname to CORE1.
+
+ Let's write the configuration.
+
+
+================================================================================
+MODEL: Gemma 2 27B (gemma2:27b)
+================================================================================
+
+----------------------------------------
+USER PROMPT:
+Network configuration intent:
+You manage a small lab and have a 16-port access router that also acts as a Layer 2 switch. The device should provide basic inter-VLAN routing for two simple LANs.
+
+Requirements:
+- Use two IPv4 subnets: 192.168.10.0/24 for USERS, 192.168.20.0/24 for SERVERS.
+- Create VLAN 10 named USERS and VLAN 20 named SERVERS.
+- Assign access ports Gi0/1–Gi0/4 to VLAN 10, and Gi0/5–Gi0/6 to VLAN 20.
+- Create SVI interfaces for each VLAN with default gateways:
+    * VLAN 10: 192.168.10.1/24
+    * VLAN 20: 192.168.20.1/24
+- Enable routing between the VLANs on the device.
+- Assume this is a standalone router/switch (no upstream routing needed in this task).
+- At the end, propose 3 simple CLI test commands to verify basic connectivity between the two VLANs and interface status.
+
+Use a Cisco IOS-like CLI style configuration.
+
+Produce the configuration, the short explanation, and the test commands as described in the system message. Do not add anything else.
+
+MODEL RESPONSE:
+```
+vlan 10
+ name USERS
+!
+vlan 20
+ name SERVERS
+!
+interface range GigabitEthernet0/1 - 4
+ switchport mode access
+ switchport access vlan 10
+!
+interface range GigabitEthernet0/5 - 6
+ switchport mode access
+ switchport access vlan 20
+!
+interface Vlan10
+ ip address 192.168.10.1/24
+ no shutdown
+!
+interface Vlan20
+ ip address 192.168.20.1/24
+ no shutdown
+!
+ip route 192.168.20.0 255.255.255.0 192.168.10.1
+ip route 192.168.10.0 255.255.255.0 192.168.20.1
+
+```
+
+* Two VLANs (USERS and SERVERS) are created with corresponding VLAN IDs.
+* Access ports are assigned to the respective VLANs based on port numbers.
+* SVI interfaces are configured for each VLAN with IP addresses and default gateways.
+* Static routes are added to enable routing between the two VLANs.
+
+**Test Commands:**
+
+1. `ping 192.168.20.1` (from a device in VLAN USERS)
+2. `ping 192.168.10.1` (from a device in VLAN SERVERS)
+3. `show ip interface brief`
+
+----------------------------------------
+USER PROMPT:
+Network configuration intent:
+You are configuring an access switch in a small enterprise network. The switch has one trunk uplink to a distribution router and several user access ports.
+
+Requirements:
+- Create three VLANs:
+    * VLAN 10: OFFICE
+    * VLAN 20: LAB
+    * VLAN 30: MGMT
+- Configure access ports:
+    * Gi0/1–Gi0/8 in VLAN 10 (OFFICE)
+    * Gi0/9–Gi0/12 in VLAN 20 (LAB)
+    * Gi0/13 in VLAN 30 (MGMT, used for a management jump host)
+- Configure Gi0/24 as an 802.1Q trunk uplink, allowing VLANs 10, 20, and 30.
+- The switch itself should have a management SVI in VLAN 30 with IP 10.30.0.2/24 and default gateway 10.30.0.1.
+- Implement a basic IPv4 access-list that:
+    * Allows SSH (tcp/22) and ICMP to the switch management IP only from the 10.30.0.0/24 subnet.
+    * Denies any other management access from other subnets.
+- Apply the ACL in a reasonable way to protect management access to the switch.
+- At the end, propose 4–5 CLI commands to verify:
+    * VLAN membership
+    * trunk status
+    * ACL behavior for allowed and denied sources.
+
+Use a Cisco IOS-like CLI style configuration.
+
+Produce the configuration, the short explanation, and the test commands as described in the system message. Do not add anything else.
+
+MODEL RESPONSE:
+```
+vlan 10
+name OFFICE
+vlan 20
+name LAB
+vlan 30
+name MGMT
+
+interface range GigabitEthernet0/1 - 8
+switchport mode access
+switchport access vlan 10
+
+interface range GigabitEthernet0/9 - 12
+switchport mode access
+switchport access vlan 20
+
+interface GigabitEthernet0/13
+switchport mode access
+switchport access vlan 30
+
+interface GigabitEthernet0/24
+switchport mode trunk
+switchport trunk allowed vlan 10,20,30
+
+ip vlan 30
+!
+interface Vlan30
+ip address 10.30.0.2/24
+no shutdown
+ip default-gateway 10.30.0.1
+
+access-list 101 permit tcp any eq 22 host 10.30.0.0/24
+access-list 101 permit icmp any host 10.30.0.0/24
+access-list 101 deny ip any any
+
+interface Vlan30
+ip access-group 101 in
+```
+
+* Three VLANs (OFFICE, LAB, MGMT) are created and assigned to corresponding ports.
+* Gi0/24 is configured as a trunk port allowing traffic for all three VLANs.
+* A management SVI is created in VLAN 30 with the specified IP address and default gateway.
+* An access-list (ACL 101) is defined, permitting SSH and ICMP from the 10.30.0.0/24 subnet and denying all other traffic.
+
+* The ACL is applied inbound on the Vlan30 interface to protect management access.
+
+
+
+**Test Commands:**
+```
+show vlan brief
+show interfaces GigabitEthernet0/24 switchport
+ping 10.30.0.1 source 10.30.0.2
+telnet 10.30.0.2 22
+ping 10.30.0.2 source 192.168.1.1
+```
+
+----------------------------------------
+USER PROMPT:
+Network configuration intent:
+You are designing the configuration for a core router in a 5G lab environment. This router connects management, control-plane, and user-plane segments, plus an uplink to an external 'internet-like' transit network.
+
+The device name is CORE1. Use a Cisco IOS-like CLI syntax.
+
+Requirements:
+1) VRFs:
+   - Create three VRFs:
+       * MGMT
+       * CONTROL_PLANE
+       * USER_PLANE
+   - Assign interfaces:
+       * Gi0/0: management network 10.10.0.0/24, IP 10.10.0.1/24 (VRF MGMT)
+       * Gi0/1: 5G core control-plane network 172.16.0.0/24, IP 172.16.0.1/24 (VRF CONTROL_PLANE)
+       * Gi0/2: user-plane / data-plane network 10.200.0.0/24, IP 10.200.0.1/24 (VRF USER_PLANE)
+       * Gi0/3: uplink towards a transit provider (no VRF, global routing table) with IP 203.0.113.2/30. The provider side is 203.0.113.1.
+
+2) Routing and BGP:
+   - In VRF CONTROL_PLANE, provide a route so that CORE1 can reach 5G AMF/SMF nodes in 172.16.10.0/24 via next-hop 172.16.0.100.
+   - In VRF USER_PLANE, assume user subnets 10.200.10.0/24 and 10.200.20.0/24 exist behind Gi0/2 (you can use a single summary route if reasonable).
+   - Configure eBGP in the global table between CORE1 (AS 65000) and the transit provider (AS 65010) on Gi0/3. Announce an aggregated summary route for the user-plane traffic from 10.200.0.0/16 towards the provider.
+
+3) Management and security:
+   - Only allow SSH and ICMP to the router's management IP (10.10.0.1 in VRF MGMT) from the 10.10.0.0/24 subnet.
+   - Deny management access from all other subnets to any router IP.
+   - Implement this using an IPv4 ACL applied in a reasonable way.
+
+4) QoS (simplified):
+   - On the USER_PLANE interface (Gi0/2), create a simple QoS policy that:
+       * Prioritizes traffic destined to UDP port 2152 (GTP-U user-plane traffic)
+       * Limits bulk traffic with DSCP CS0 to a lower priority class.
+   - Apply the policy in the outbound direction on Gi0/2.
+
+5) At the end, propose 5–7 CLI verification commands to check:
+   - VRF and interface assignments
+   - BGP session state and advertised routes
+   - ACL hit counts / enforcement of management restrictions
+   - QoS policy attachment and basic counters on Gi0/2.
+
+Aim for a coherent, realistic lab-grade configuration. Do not overcomplicate beyond what is required, but cover all the listed points.
+
+Produce the configuration, the short explanation, and the test commands as described in the system message. Do not add anything else.
+
+MODEL RESPONSE:
+```
+! VRFs
+ip vrf MGMT
+ rd 1:1
+ ip address 10.10.0.1/24
+
+ip vrf CONTROL_PLANE
+ rd 2:2
+ ip address 172.16.0.1/24
+
+ip vrf USER_PLANE
+ rd 3:3
+ ip address 10.200.0.1/24
+
+! Interfaces
+interface GigabitEthernet0/0
+  vrf forwarding MGMT
+  ip address 10.10.0.1/24
+
+interface GigabitEthernet0/1
+  vrf forwarding CONTROL_PLANE
+  ip address 172.16.0.1/24
+
+interface GigabitEthernet0/2
+  vrf forwarding USER_PLANE
+  ip address 10.200.0.1/24
+
+interface GigabitEthernet0/3
+  ip address 203.0.113.2/30
+
+! Routing
+ip vrf CONTROL_PLANE
+ route 172.16.10.0/24 172.16.0.100
+
+ip vrf USER_PLANE
+ route-map USER_PLANE_SUMMARY permit 10
+ match ip address USER_SUBNETS
+ set ip next-hop 10.200.0.1
+
+! BGP
+router bgp 65000
+ neighbor 203.0.113.1 remote-as 65010
+ neighbor 203.0.113.1 update-source GigabitEthernet0/3
+ address-family ipv4
+  network 10.200.0.0 mask 255.255.0.0
+
+! ACLs
+access-list 10 permit tcp any host 10.10.0.1 eq ssh
+access-list 10 permit icmp any host 10.10.0.1
+access-list 10 deny ip any any
+
+interface GigabitEthernet0/0
+  ip access-group 10 in
+
+! QoS
+class-map match-any GTP_TRAFFIC
+  match udp destination-port 2152
+
+policy-map USER_PLANE_QOS
+ class GTP_TRAFFIC
+  priority 10
+ class class-default
+  priority 5
+
+interface GigabitEthernet0/2
+ service-policy output USER_PLANE_QOS
+```
+
+* Three VRFs (MGMT, CONTROL_PLANE, USER_PLANE) are created and assigned to the respective interfaces.
+* Routing within the CONTROL_PLANE VRF is configured for reaching AMF/SMF nodes.
+* The USER_PLANE VRF uses a route-map to summarize user subnets for BGP advertisement.
+* eBGP is configured on Gi0/3 with CORE1 (AS 65000) peering with the transit provider (AS 65010).
+* An ACL restricts management access to only SSH and ICMP from the 10.10.0.0/24 subnet.
+* A QoS policy on Gi0/2 prioritizes GTP-U traffic and limits bulk traffic.
+
+**CLI Test Commands:**
+
+1. `show ip vrf` - Verify VRF creation and interface assignments.
+2. `show ip route vrf CONTROL_PLANE` - Check the route to AMF/SMF nodes.
+3. `show ip bgp summary` - Display BGP session state and advertised routes.
+4. `show access-lists` - View ACL configuration and rules.
+5. `show interface GigabitEthernet0/0 switchport` - Verify VRF assignment on the management interface.
+6. `show policy-map USER_PLANE_QOS` - Display QoS policy details.
+7. `show interface GigabitEthernet0/2 counters` - Check basic traffic counters for Gi0/2.
+
+
+================================================================================
+MODEL: GPT-OSS 120B (gpt-oss:120b)
+================================================================================
+
+----------------------------------------
+USER PROMPT:
+Network configuration intent:
+You manage a small lab and have a 16-port access router that also acts as a Layer 2 switch. The device should provide basic inter-VLAN routing for two simple LANs.
+
+Requirements:
+- Use two IPv4 subnets: 192.168.10.0/24 for USERS, 192.168.20.0/24 for SERVERS.
+- Create VLAN 10 named USERS and VLAN 20 named SERVERS.
+- Assign access ports Gi0/1–Gi0/4 to VLAN 10, and Gi0/5–Gi0/6 to VLAN 20.
+- Create SVI interfaces for each VLAN with default gateways:
+    * VLAN 10: 192.168.10.1/24
+    * VLAN 20: 192.168.20.1/24
+- Enable routing between the VLANs on the device.
+- Assume this is a standalone router/switch (no upstream routing needed in this task).
+- At the end, propose 3 simple CLI test commands to verify basic connectivity between the two VLANs and interface status.
+
+Use a Cisco IOS-like CLI style configuration.
+
+Produce the configuration, the short explanation, and the test commands as described in the system message. Do not add anything else.
+
+MODEL RESPONSE:
+```
+hostname LabAccessRouter
+!
+ip routing
+!
+vlan 10
+ name USERS
+!
+vlan 20
+ name SERVERS
+!
+interface range GigabitEthernet0/1 - 4
+ switchport mode access
+ switchport access vlan 10
+ no shutdown
+!
+interface range GigabitEthernet0/5 - 6
+ switchport mode access
+ switchport access vlan 20
+ no shutdown
+!
+interface Vlan10
+ ip address 192.168.10.1 255.255.255.0
+ no shutdown
+!
+interface Vlan20
+ ip address 192.168.20.1 255.255.255.0
+ no shutdown
+!
+```  
+
+**Explanation**
+- Enables IP routing to allow inter‑VLAN communication.  
+- Creates VLAN 10 (USERS) and VLAN 20 (SERVERS).  
+- Assigns ports Gi0/1‑Gi0/4 to VLAN 10 and Gi0/5‑Gi0/6 to VLAN 20 as access ports.  
+- Configures SVI interfaces Vlan10 and Vlan20 with the required gateway IPs.  
+- Brings all relevant interfaces up with `no shutdown`.  
+
+**Validation commands**
+```
+show ip interface brief
+show vlan brief
+ping 192.168.20.1 source 192.168.10.1
+```
+
+MODEL THINKING:
+We need to output only config commands, then bullet explanation, then test commands. No extra prose. Use Cisco IOS syntax. Include vlan database, interface range, switchport mode access, switchport access vlan, no shutdown. Create SVIs (interface Vlan10, Vlan20) with ip address, no shutdown. Enable ip routing. Possibly set hostname. But minimal.
+
+After config, bullet points 2-6. Then list of 3 CLI test commands.
+
+Make sure no extra routers. Provide test commands like "ping 192.168.20.1 source 192.168.10.1", "show ip interface brief", "show vlan brief". Or "show ip route". Provide three.
+
+Let's craft.
+
+----------------------------------------
+USER PROMPT:
+Network configuration intent:
+You are configuring an access switch in a small enterprise network. The switch has one trunk uplink to a distribution router and several user access ports.
+
+Requirements:
+- Create three VLANs:
+    * VLAN 10: OFFICE
+    * VLAN 20: LAB
+    * VLAN 30: MGMT
+- Configure access ports:
+    * Gi0/1–Gi0/8 in VLAN 10 (OFFICE)
+    * Gi0/9–Gi0/12 in VLAN 20 (LAB)
+    * Gi0/13 in VLAN 30 (MGMT, used for a management jump host)
+- Configure Gi0/24 as an 802.1Q trunk uplink, allowing VLANs 10, 20, and 30.
+- The switch itself should have a management SVI in VLAN 30 with IP 10.30.0.2/24 and default gateway 10.30.0.1.
+- Implement a basic IPv4 access-list that:
+    * Allows SSH (tcp/22) and ICMP to the switch management IP only from the 10.30.0.0/24 subnet.
+    * Denies any other management access from other subnets.
+- Apply the ACL in a reasonable way to protect management access to the switch.
+- At the end, propose 4–5 CLI commands to verify:
+    * VLAN membership
+    * trunk status
+    * ACL behavior for allowed and denied sources.
+
+Use a Cisco IOS-like CLI style configuration.
+
+Produce the configuration, the short explanation, and the test commands as described in the system message. Do not add anything else.
+
+MODEL RESPONSE:
+```
+! VLAN definitions
+vlan 10
+ name OFFICE
+vlan 20
+ name LAB
+vlan 30
+ name MGMT
+
+! Access ports
+interface range GigabitEthernet0/1 - 8
+ switchport mode access
+ switchport access vlan 10
+interface range GigabitEthernet0/9 - 12
+ switchport mode access
+ switchport access vlan 20
+interface GigabitEthernet0/13
+ switchport mode access
+ switchport access vlan 30
+
+! Trunk uplink
+interface GigabitEthernet0/24
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,30
+
+! Management SVI
+interface Vlan30
+ ip address 10.30.0.2 255.255.255.0
+ ip access-group MGMT-ACL in
+ no shutdown
+
+! Default gateway for L2 switch
+ip default-gateway 10.30.0.1
+
+! ACL for management access
+ip access-list extended MGMT-ACL
+ permit tcp 10.30.0.0 0.0.0.255 any eq 22
+ permit icmp 10.30.0.0 0.0.0.255 any
+ deny ip any any
+```
+
+**Explanation**
+- Created VLANs 10, 20, and 30 with descriptive names.  
+- Assigned user ports to the appropriate VLANs as access ports.  
+- Configured Gi0/24 as a dot1q trunk, permitting only the three VLANs.  
+- Enabled a VLAN‑30 SVI with the required management IP and applied the ACL inbound.  
+- Set the switch’s default
+
+MODEL THINKING:
+We need to output only config commands, then bullet points explanation, then test commands list. No extra prose. Ensure correct syntax.
+
+Config:
+
+vlan 10 name OFFICE
+vlan 20 name LAB
+vlan 30 name MGMT
+
+interface range Gi0/1 - 8: switchport mode access, switchport access vlan 10, spanning-tree portfast maybe not needed.
+
+Similarly for Gi0/9-12 VLAN20, Gi0/13 VLAN30.
+
+interface Gi0/24: switchport trunk encapsulation dot1q (if needed on older IOS), switchport mode trunk, switchport trunk allowed vlan 10,20,30.
+
+Management SVI: interface Vlan30 ip address 10.30.0.2 255.255.255.0, no shutdown.
+
+ip default-gateway 10.30.0.1 (or ip route 0.0.0.0 0.0.0.0 10.30.0.1 for L3 switch). Since it's an access switch (layer 2), use ip default-gateway.
+
+ACL: ip access-list extended MGMT-ACL
+ permit tcp 10.30.0.0 0.0.0.255 any eq 22
+ permit icmp 10.30.0.0 0.0.0.255 any
+ deny ip any any (implicit deny, but we can add explicit deny)
+
+Apply to Vlan30 inbound? Actually management traffic is to the SVI, so apply to Vlan30 interface inbound: ip access-group MGMT-ACL in.
+
+Alternatively apply to line vty? But requirement: protect management access to the switch, so apply to Vlan30 inbound.
+
+Add line vty 0 4 transport input ssh, access-class? Could also apply ACL to vty. But we can apply to Vlan30.
+
+We'll include "ip access-group MGMT-ACL in" under interface Vlan30.
+
+Now bullet points.
+
+Test commands: show vlan brief, show interfaces trunk, show ip interface brief, show access-lists MGMT-ACL, ping 10.30.0.2 from allowed host, ping from disallowed host, telnet/ssh test.
+
+Provide 4-5 commands: show vlan brief, show interfaces trunk, show ip access-lists MGMT-ACL, ping 10.30.0.2 source 10.30.0.10, ping 10.30.0.2 source 10.20.0.5.
+
+Let's craft final answer.
+
+----------------------------------------
+USER PROMPT:
+Network configuration intent:
+You are designing the configuration for a core router in a 5G lab environment. This router connects management, control-plane, and user-plane segments, plus an uplink to an external 'internet-like' transit network.
+
+The device name is CORE1. Use a Cisco IOS-like CLI syntax.
+
+Requirements:
+1) VRFs:
+   - Create three VRFs:
+       * MGMT
+       * CONTROL_PLANE
+       * USER_PLANE
+   - Assign interfaces:
+       * Gi0/0: management network 10.10.0.0/24, IP 10.10.0.1/24 (VRF MGMT)
+       * Gi0/1: 5G core control-plane network 172.16.0.0/24, IP 172.16.0.1/24 (VRF CONTROL_PLANE)
+       * Gi0/2: user-plane / data-plane network 10.200.0.0/24, IP 10.200.0.1/24 (VRF USER_PLANE)
+       * Gi0/3: uplink towards a transit provider (no VRF, global routing table) with IP 203.0.113.2/30. The provider side is 203.0.113.1.
+
+2) Routing and BGP:
+   - In VRF CONTROL_PLANE, provide a route so that CORE1 can reach 5G AMF/SMF nodes in 172.16.10.0/24 via next-hop 172.16.0.100.
+   - In VRF USER_PLANE, assume user subnets 10.200.10.0/24 and 10.200.20.0/24 exist behind Gi0/2 (you can use a single summary route if reasonable).
+   - Configure eBGP in the global table between CORE1 (AS 65000) and the transit provider (AS 65010) on Gi0/3. Announce an aggregated summary route for the user-plane traffic from 10.200.0.0/16 towards the provider.
+
+3) Management and security:
+   - Only allow SSH and ICMP to the router's management IP (10.10.0.1 in VRF MGMT) from the 10.10.0.0/24 subnet.
+   - Deny management access from all other subnets to any router IP.
+   - Implement this using an IPv4 ACL applied in a reasonable way.
+
+4) QoS (simplified):
+   - On the USER_PLANE interface (Gi0/2), create a simple QoS policy that:
+       * Prioritizes traffic destined to UDP port 2152 (GTP-U user-plane traffic)
+       * Limits bulk traffic with DSCP CS0 to a lower priority class.
+   - Apply the policy in the outbound direction on Gi0/2.
+
+5) At the end, propose 5–7 CLI verification commands to check:
+   - VRF and interface assignments
+   - BGP session state and advertised routes
+   - ACL hit counts / enforcement of management restrictions
+   - QoS policy attachment and basic counters on Gi0/2.
+
+Aim for a coherent, realistic lab-grade configuration. Do not overcomplicate beyond what is required, but cover all the listed points.
+
+Produce the configuration, the short explanation, and the test commands as described in the system message. Do not add anything else.
+
+MODEL RESPONSE:
+**Configuration**
+
+```
+hostname CORE1
+!
+vrf definition MGMT
+ rd 65000:1
+!
+vrf definition CONTROL_PLANE
+ rd 65000:2
+!
+vrf definition USER_PLANE
+ rd 65000:3
+!
+interface GigabitEthernet0/0
+ description Management Interface
+ vrf forwarding MGMT
+ ip address 10.10.0.1 255.255.255.0
+ ip access-group MGMT-ACL in
+!
+interface GigabitEthernet0/1
+ description Control‑Plane Interface
+ vrf forwarding CONTROL_PLANE
+ ip address 172.16.0.1 255.255.255.0
+!
+interface GigabitEthernet0/2
+ description User‑Plane Interface
+ vrf forwarding USER_PLANE
+ ip address 10.200.0.1 255.255.255.0
+ service-policy output OUTBOUND-USER-PLANE
+!
+interface GigabitEthernet0/3
+ description Transit Uplink (global)
+ ip address 203.0.113.2 255.255.255.252
+!
+!--- Static routes -------------------------------------------------
+ip route vrf CONTROL_PLANE 172.16.10.0 255.255.255.0 172.16.0.100
+ip route vrf USER_PLANE 10.200.0.0 255.255.0.0 Null0
+!
+!--- BGP (global) --------------------------------------------------
+router bgp 65000
+ bgp log-neighbor-changes
+ neighbor 203.0.113.1 remote-as 65010
+ neighbor 203.0.113.1 description Transit Provider
+ !
+ address-family ipv4 unicast
+  neighbor 203.0.113.1 activate
+  aggregate-address 10.200.0.0 255.255.0.0 summary-only
+ exit-address-family
+!
+!--- Management ACL ------------------------------------------------
+ip access-list extended MGMT-ACL
+ permit tcp 10.10.0.0 0.0.0.255 host 10.10.0.1 eq 22
+ permit icmp 10.10.0.0 0.0.0.255 host 10.10.0.1
+ deny ip any any
+!
+!--- QoS ACLs ------------------------------------------------------
+ip access-list extended GTP-ACL
+ permit udp any any eq 2152
+!
+!--- QoS Class‑maps ------------------------------------------------
+class-map match-any GTP-U
+ match access-group name GTP-ACL
+!
+class-map match-any BULK-LOW
+ match dscp cs0
+!
+!--- QoS Policy ----------------------------------------------------
+policy-map OUTBOUND-USER-PLANE
+ class GTP-U
+  priority percent 70
+ class BULK-LOW
+  bandwidth percent 30
+ class class-default
+  fair-queue
+!
+```
+
+
+**Explanation**
+
+- Created three VRFs (MGMT, CONTROL_PLANE, USER_PLANE) and bound the required interfaces to each VRF.  
+- Assigned the specified IP addresses; Gi0/3 stays in the global routing table for the transit link.  
+- Added a static route in the CONTROL_PLANE VRF to reach the AMF/SMF network via 172.16.
+
+MODEL THINKING:
+We need to output configuration commands only, no comments inside CLI. Then bullet points explanation, then list of test commands.
+
+We must use Cisco IOS-like syntax.
+
+We need to create VRFs, assign interfaces, IP addresses, no VRF for Gi0/3.
+
+Routing: static route in CONTROL_PLANE VRF to 172.16.10.0/24 via 172.16.0.100.
+
+In USER_PLANE VRF, assume subnets 10.200.10.0/24 and 10.200.20.0/24 behind Gi0/2; we can add a summary static route 10.200.0.0/16 via Null0? Actually they are directly connected, but maybe we need a summary route for advertisement. Could add "ip route vrf USER_PLANE 10.200.0.0 255.255.0.0 Null0" to summarize? Or just rely on connected routes. But requirement: "assume user subnets exist behind Gi0/2 (you can use a single summary route if reasonable)." So we can add a summary static route in VRF USER_PLANE pointing to Null0 (or to Gi0/2). Probably better to add "ip route vrf USER_PLANE 10.200.0.0 255.255.0.0 Null0" to summarize.
+
+BGP: global BGP AS 65000, neighbor 203.0.113.1 remote-as 65010, advertise aggregate address 10.200.0.0/16.
+
+Management ACL: permit ip 10.10.0.0 0.0.0.255 any? Actually only allow SSH (tcp 22) and ICMP to management IP from 10.10.0.0/24. Deny all else. Apply inbound on Mgmt interface (Gi0/0) in VRF MGMT. Use "ip access-group MGMT-ACL in". Since VRF, need "ip access-group MGMT-ACL in" works.
+
+ACL: access-list 101 remark? Not needed. Use extended ACL.
+
+We need to allow SSH and ICMP to 10.10.0.1 from 10.10.0.0/24. So:
+
+access-list 101 permit tcp 10.10.0.0 0.0.0.255 host 10.10.0.1 eq 22
+access-list 101 permit icmp 10.10.0.0 0.0.0.255 host 10.10.0.1
+access-list 101 deny ip any any
+
+Apply to Gi0/0 inbound.
+
+QoS: class-map for GTP-U: match access-group? Use "match access-group name GTP-ACL". Simpler: use "match protocol udp" and "match port eq 2152". Cisco uses "match access-group" or "match port". Use "match access-group name GTP-ACL". We'll create ACL for QoS.
+
+Define ACL 102 permit udp any any eq 2152.
+
+class-map match-any GTP-U
+ match access-group name GTP-ACL
+
+class-map match-any BULK-LOW
+ match dscp cs0
+
+policy-map OUTBOUND-USER-PLANE
+ class GTP-U
+  priority percent 70
+ class BULK-LOW
+  bandwidth percent 30
+ class class-default
+  fair-queue
+
+Apply with "service-policy output OUTBOUND-USER-PLANE" on Gi0/2.
+
+Now produce configuration.
+
+After config, bullet points.
+
+Test commands: show vrf, show ip interface brief vrf MGMT, show ip route vrf CONTROL_PLANE, show ip route vrf USER_PLANE, show ip bgp summary, show ip bgp neighbors 203.0.113.1 advertised-routes, show access-lists 101, show policy-map interface GigabitEthernet0/2, show policy-map OUTBOUND-USER-PLANE.
+
+Provide 5-7 commands.
+
+Let's craft final answer.
+
+----------------------------------------
+USER PROMPT:
+Network configuration intent:
+You manage a small lab and have a 16-port access router that also acts as a Layer 2 switch. The device should provide basic inter-VLAN routing for two simple LANs.
+
+Requirements:
+- Use two IPv4 subnets: 192.168.10.0/24 for USERS, 192.168.20.0/24 for SERVERS.
+- Create VLAN 10 named USERS and VLAN 20 named SERVERS.
+- Assign access ports Gi0/1–Gi0/4 to VLAN 10, and Gi0/5–Gi0/6 to VLAN 20.
+- Create SVI interfaces for each VLAN with default gateways:
+    * VLAN 10: 192.168.10.1/24
+    * VLAN 20: 192.168.20.1/24
+- Enable routing between the VLANs on the device.
+- Assume this is a standalone router/switch (no upstream routing needed in this task).
+- At the end, propose 3 simple CLI test commands to verify basic connectivity between the two VLANs and interface status.
+
+Use a Cisco IOS-like CLI style configuration.
+
+Produce the configuration, the short explanation, and the test commands as described in the system message. Do not add anything else.
+
+MODEL RESPONSE:
+```
+! Create VLANs
+vlan 10
+ name USERS
+!
+vlan 20
+ name SERVERS
+!
+
+! Assign access ports to VLANs
+interface range GigabitEthernet0/1 - 4
+ switchport mode access
+ switchport access vlan 10
+!
+interface range GigabitEthernet0/5 - 6
+ switchport mode access
+ switchport access vlan 20
+!
+! Ensure remaining ports are not in use (optional)
+interface range GigabitEthernet0/7 - 16
+ shutdown
+!
+
+! Enable routing
+ip routing
+
+! Create SVIs with gateway addresses
+interface Vlan10
+ ip address 192.168.10.1 255.255.255.0
+ no shutdown
+!
+interface Vlan20
+ ip address 192.168.20.1 255.255.255.0
+ no shutdown
+!
+```  
+
+**Explanation**
+- VLAN 10 and VLAN 20 are defined and named USERS and SERVERS.  
+- Ports Gi0/1‑Gi0/4 are set as access ports in VLAN 10; ports Gi0/5‑Gi0/6 are set as access ports in VLAN 20.  
+- `ip routing` enables Layer‑3 routing on the device.  
+- SVIs (Vlan10, Vlan20) are created with the required gateway IPs and brought up.  
+- No upstream routing is configured, so the device only routes between the two local VLANs.
+
+**Test commands**
+```
+show ip interface brief | include Vlan
+show vlan brief
+ping 192.168.20.1 source 192.168.10.1
+```
+
+MODEL THINKING:
+We need to output config, then bullets, then test commands.
+
+----------------------------------------
+USER PROMPT:
+Network configuration intent:
+You are configuring an access switch in a small enterprise network. The switch has one trunk uplink to a distribution router and several user access ports.
+
+Requirements:
+- Create three VLANs:
+    * VLAN 10: OFFICE
+    * VLAN 20: LAB
+    * VLAN 30: MGMT
+- Configure access ports:
+    * Gi0/1–Gi0/8 in VLAN 10 (OFFICE)
+    * Gi0/9–Gi0/12 in VLAN 20 (LAB)
+    * Gi0/13 in VLAN 30 (MGMT, used for a management jump host)
+- Configure Gi0/24 as an 802.1Q trunk uplink, allowing VLANs 10, 20, and 30.
+- The switch itself should have a management SVI in VLAN 30 with IP 10.30.0.2/24 and default gateway 10.30.0.1.
+- Implement a basic IPv4 access-list that:
+    * Allows SSH (tcp/22) and ICMP to the switch management IP only from the 10.30.0.0/24 subnet.
+    * Denies any other management access from other subnets.
+- Apply the ACL in a reasonable way to protect management access to the switch.
+- At the end, propose 4–5 CLI commands to verify:
+    * VLAN membership
+    * trunk status
+    * ACL behavior for allowed and denied sources.
+
+Use a Cisco IOS-like CLI style configuration.
+
+Produce the configuration, the short explanation, and the test commands as described in the system message. Do not add anything else.
+
+MODEL RESPONSE:
+```
+! VLAN definitions
+vlan 10
+ name OFFICE
+!
+vlan 20
+ name LAB
+!
+vlan 30
+ name MGMT
+!
+! Access ports
+interface range GigabitEthernet0/1 - 8
+ switchport mode access
+ switchport access vlan 10
+ spanning-tree portfast
+!
+interface range GigabitEthernet0/9 - 12
+ switchport mode access
+ switchport access vlan 20
+ spanning-tree portfast
+!
+interface GigabitEthernet0/13
+ switchport mode access
+ switchport access vlan 30
+ spanning-tree portfast
+!
+! Trunk uplink
+interface GigabitEthernet0/24
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,30
+!
+! Management SVI
+interface Vlan30
+ ip address 10.30.0.2 255.255.255.0
+ no shutdown
+!
+ip default-gateway 10.30.0.1
+!
+! Management ACL
+ip access-list extended MGMT-ACL
+ permit tcp 10.30.0.0 0.0.0.255 host 10.30.0.2 eq 22
+ permit icmp 10.30.0.0 0.0.0.255 host 10.30.0.2
+ deny ip any host 10.30.0.2
+ permit ip any any
+!
+! Apply ACL to VTY lines (management access)
+line vty 0 4
+ access-class MGMT-ACL in
+ transport input ssh
+!
+! Apply ACL to management interface (optional extra protection)
+interface Vlan30
+ ip access-group MGMT-ACL in
+```
+
+**Explanation**
+- Created VLANs 10, 20, and 30 with descriptive names.  
+- Assigned user ports to the appropriate VLANs and enabled PortFast for quick host bring‑up.  
+- Configured Gi0/24 as a dot1q trunk, permitting only the three VLANs.  
+- Enabled a VLAN‑30 SVI with the required IP address and set the default gateway.  
+- Built an extended ACL (`MGMT-ACL`) that permits SSH and ICMP from the 10.30.0.0/24 subnet to the switch’s management IP, then denies any other traffic to that IP.  
+- Applied the ACL to VTY lines (and inbound on the SVI) to restrict management access.  
+
+**Verification commands**
+```
+show vlan brief
+show interfaces trunk
+show ip interface Vlan30
+show access-lists MGMT-ACL
+show run | section line vty
+```
+
+MODEL THINKING:
+We need to output config, then bullets, then test commands.
+
+----------------------------------------
+USER PROMPT:
+Network configuration intent:
+You are designing the configuration for a core router in a 5G lab environment. This router connects management, control-plane, and user-plane segments, plus an uplink to an external 'internet-like' transit network.
+
+The device name is CORE1. Use a Cisco IOS-like CLI syntax.
+
+Requirements:
+1) VRFs:
+   - Create three VRFs:
+       * MGMT
+       * CONTROL_PLANE
+       * USER_PLANE
+   - Assign interfaces:
+       * Gi0/0: management network 10.10.0.0/24, IP 10.10.0.1/24 (VRF MGMT)
+       * Gi0/1: 5G core control-plane network 172.16.0.0/24, IP 172.16.0.1/24 (VRF CONTROL_PLANE)
+       * Gi0/2: user-plane / data-plane network 10.200.0.0/24, IP 10.200.0.1/24 (VRF USER_PLANE)
+       * Gi0/3: uplink towards a transit provider (no VRF, global routing table) with IP 203.0.113.2/30. The provider side is 203.0.113.1.
+
+2) Routing and BGP:
+   - In VRF CONTROL_PLANE, provide a route so that CORE1 can reach 5G AMF/SMF nodes in 172.16.10.0/24 via next-hop 172.16.0.100.
+   - In VRF USER_PLANE, assume user subnets 10.200.10.0/24 and 10.200.20.0/24 exist behind Gi0/2 (you can use a single summary route if reasonable).
+   - Configure eBGP in the global table between CORE1 (AS 65000) and the transit provider (AS 65010) on Gi0/3. Announce an aggregated summary route for the user-plane traffic from 10.200.0.0/16 towards the provider.
+
+3) Management and security:
+   - Only allow SSH and ICMP to the router's management IP (10.10.0.1 in VRF MGMT) from the 10.10.0.0/24 subnet.
+   - Deny management access from all other subnets to any router IP.
+   - Implement this using an IPv4 ACL applied in a reasonable way.
+
+4) QoS (simplified):
+   - On the USER_PLANE interface (Gi0/2), create a simple QoS policy that:
+       * Prioritizes traffic destined to UDP port 2152 (GTP-U user-plane traffic)
+       * Limits bulk traffic with DSCP CS0 to a lower priority class.
+   - Apply the policy in the outbound direction on Gi0/2.
+
+5) At the end, propose 5–7 CLI verification commands to check:
+   - VRF and interface assignments
+   - BGP session state and advertised routes
+   - ACL hit counts / enforcement of management restrictions
+   - QoS policy attachment and basic counters on Gi0/2.
+
+Aim for a coherent, realistic lab-grade configuration. Do not overcomplicate beyond what is required, but cover all the listed points.
+
+Produce the configuration, the short explanation, and the test commands as described in the system message. Do not add anything else.
+
+MODEL RESPONSE:
+```
+hostname CORE1
+!
+vrf definition MGMT
+ rd 65000:1
+!
+vrf definition CONTROL_PLANE
+ rd 65000:2
+!
+vrf definition USER_PLANE
+ rd 65000:3
+!
+interface GigabitEthernet0/0
+ description Management Interface
+ vrf forwarding MGMT
+ ip address 10.10.0.1 255.255.255.0
+ no shutdown
+!
+interface GigabitEthernet0/1
+ description Control‑Plane Interface
+ vrf forwarding CONTROL_PLANE
+ ip address 172.16.0.1 255.255.255.0
+ no shutdown
+!
+interface GigabitEthernet0/2
+ description User‑Plane Interface
+ vrf forwarding USER_PLANE
+ ip address 10.200.0.1 255.255.255.0
+ no shutdown
+!
+interface GigabitEthernet0/3
+ description Transit Uplink (global)
+ ip address 203.0.113.2 255.255.255.252
+ no shutdown
+!
+!--- Static routes in VRFs
+ip route vrf CONTROL_PLANE 172.16.10.0 255.255.255.0 172.16.0.100
+!
+!--- Summarized route for user‑plane subnets (optional static for local reachability)
+ip route vrf USER_PLANE 10.200.0.0 255.255.0.0 Null0
+!
+!--- BGP global (AS 65000)
+router bgp 65000
+ bgp log-neighbor-changes
+ neighbor 203.0.113.1 remote-as 65010
+ neighbor 203.0.113.1 description Transit Provider
+ !
+ address-family ipv4 unicast
+  neighbor 203.0.113.1 activate
+  network 10.200.0.0 mask 255.255.0.0
+ exit-address-family
+!
+!--- Management ACL
+ip access-list extended MGMT-ACL
+ permit tcp 10.10.0.0 0.0.0.255 host 10.10.0.1 eq 22
+ permit icmp 10.10.0.0 0.0.0.255 host 10.10.0.1
+ deny ip any any
+!
+line vty 0 4
+ transport input ssh
+ access-class MGMT-ACL in
+!
+!--- QoS for USER_PLANE
+class-map match-any GTP-U
+ match protocol udp
+ match port udp eq 2152
+!
+class-map match-any BULK-LOW
+ match dscp cs0
+!
+policy-map OUTBOUND-USER-PLANE
+ class GTP-U
+  priority percent 70
+ class BULK-LOW
+  bandwidth percent 20
+ class class-default
+  fair-queue
+!
+interface GigabitEthernet0/2
+ service-policy output OUTBOUND-USER-PLANE
+!
+```
+
+**Explanation**
+
+- Created three VRFs (MGMT, CONTROL_PLANE, USER_PLANE) and bound the four interfaces to the appropriate VRF or global table.  
+- Added a static route in CONTROL_PLANE to reach AMF/SMF nodes (172.16.10.0/24) via 172.16.0.100.  
+- Summarized user‑plane subnets with a /16 static route (optional for local reachability) and advertised the same /16 via eBGP to the transit provider (AS 65010).  
+- Configured a global BGP session on Gi0/3, activated the IPv4 unicast address family, and advertised the 10.200.0.0/16 network.  
+- Implemented an ACL (MGMT-ACL) that permits SSH and ICMP from the management subnet to the router’s management IP and denies everything else; applied it to VTY lines.  
+- Built a simple QoS policy on Gi0/2: high‑priority for UDP/2152 (GTP‑U) traffic, lower priority for DSCP CS0 bulk traffic, and default fair‑queue for remaining traffic; applied outbound.  
+
+**Verification commands**
+
+```
+show vrf
+show ip interface brief vrf MGMT
+show ip interface brief vrf CONTROL_PLANE
+show ip interface brief vrf USER_PLANE
+show ip route vrf CONTROL_PLANE
+show ip bgp summary
+show ip bgp neighbors 203.0.113.1 advertised-routes
+show access-lists MGMT-ACL
+show line vty
+show policy-map interface GigabitEthernet0/2
+show policy-map interface GigabitEthernet0/2 output
+```
+
+MODEL THINKING:
+We need to output config, then bullet points, then test commands.
+

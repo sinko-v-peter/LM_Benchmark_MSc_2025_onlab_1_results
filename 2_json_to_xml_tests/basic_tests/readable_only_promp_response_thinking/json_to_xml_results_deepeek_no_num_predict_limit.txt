@@ -1,0 +1,1350 @@
+
+================================================================================
+MODEL: DeepSeek R1 8B (deepseek-r1:8b)
+================================================================================
+
+----------------------------------------
+USER PROMPT:
+Convert the following JSON object to XML.
+Use <order> as the root element.
+
+JSON:
+{
+  "order_id": "O-1001",
+  "created_at": "2025-11-24T10:00:00Z",
+  "customer": {
+    "id": "C-77",
+    "name": "Alice Example",
+    "vip": true
+  },
+  "total_eur": 149.99
+}
+
+Return only the XML document.
+
+MODEL RESPONSE:
+<order>
+  <order_id>O-1001</order_id>
+  <created_at>2025-11-24T10:00:00Z</created_at>
+  <customer>
+    <id>C-77</id>
+    <name>Alice Example</name>
+    <vip>true</vip>
+  </customer>
+  <total_eur>149.99</total_eur>
+</order>
+
+MODEL THINKING:
+First, the user has specified to use <order> as the root element. So, everything must be wrapped inside <order>.
+
+The JSON object has the following keys: "order_id", "created_at", "customer", and "total_eur".
+
+- "order_id": This is a simple string value, so in XML, I'll use an element named "order_id" with the text "O-1001".
+
+- "created_at": Another simple string, so element "created_at" with text "2025-11-24T10:00:00Z".
+
+- "customer": This is a nested object with keys "id", "name", and "vip". Since it's an object, I need to create a <customer> element and inside it, have child elements for each of its keys.
+
+- "total_eur": Simple number, so element "total_eur" with text "149.99".
+
+I need to preserve all information, so no data should be lost.
+
+For lists, the requirement is to repeat the element for each item, but in this JSON, there are no lists or arrays. All values are simple or nested objects, no arrays. So, I don't need to handle any repetition here.
+
+The XML should be well-structured, with proper nesting. The root is <order>, and inside it, I'll place the child elements in the order they appear in the JSON, but XML doesn't require a specific order, so I can follow the JSON order for consistency.
+
+Now, for the nested "customer" object:
+
+- "id": string "C-77"
+
+- "name": string "Alice Example"
+
+- "vip": boolean true. In XML, booleans can be represented as text, like "true" or "false", or sometimes as attributes, but the requirement is to use element names corresponding to JSON keys, so I should use an element <vip> with text "true".
+
+The requirement says: "Use XML element names that correspond to the JSON keys." So, for "vip", which is a boolean, I should use <vip> and put the value inside it. Since it's a boolean, the text should be "true" or something similar. JSON booleans are true or false, so in XML, I'll use text "true".
+
+Similarly, for strings, just the string value.
+
+Now, constructing the XML:
+
+- Start with <order>
+
+- Then <order_id> with text "O-1001"
+
+- Then <created_at> with text "2025-11-24T10:00:00Z"
+
+- Then <customer>
+
+- Inside <customer>, <id> with text "C-77"
+
+- <name> with text "Alice Example"
+
+- <vip> with text "true"
+
+- Close </customer>
+
+- Then <total_eur> with text "149.99"
+
+- Close </order>
+
+I need to make sure the XML is properly formatted, with indentation for readability, but since the user didn't specify, I'll keep it simple. However, in the response, I should return it as a clean XML document, so I'll add some indentation.
+
+The user said: "Return XML only." and "Do not add explanations, comments, or code fences." So, just the XML string.
+
+Also, ensure that the XML is valid. Element names should be lowercase or use case-insensitive, but in XML, element names are case-sensitive, so I'll use the same case as JSON keys. JSON keys are in camelCase, but XML doesn't enforce case, but to be consistent, I'll use the same names as given: "order_id", "created_at", etc.
+
+In XML, it's common to use lowercase for element names, but the requirement says "use XML element names that correspond to the JSON keys", so I should use the exact keys as strings. JSON keys are strings, so I'll use "order_id", not "orderid" or something.
+
+In the JSON, keys are "order_id", "created_at", "customer", "id", "name", "vip". So, I'll use those exact names in XML.
+
+For the boolean, JSON has "vip": true, so in XML, <vip>true</vip>.
+
+Now, write the XML:
+
+<order>
+
+  <order_id>O-1001</order_id>
+
+  <created_at>2025-11-24T10:00:00Z</created_at>
+
+  <customer>
+
+    <id>C-77</id>
+
+    <name>Alice Example</name>
+
+    <vip>true</vip>
+
+  </customer>
+
+  <total_eur>149.99</total_eur>
+
+</order>
+
+I added indentation for readability, but since it's XML only, it should be fine. XML can have whitespace, but in some contexts, it might be stripped, but for a document, it's okay.
+
+Finally, ensure no extra text or explanations.
+
+----------------------------------------
+USER PROMPT:
+Convert the following JSON object to XML.
+Use <cellSummary> as the root element.
+
+JSON:
+{
+  "cell": {
+    "cell_id": "CELL-001",
+    "tac": 12345,
+    "plmn": "00101",
+    "band": "n78"
+  },
+  "status": "HEALTHY",
+  "region": "lab-eu-central"
+}
+
+Return only the XML document.
+
+MODEL RESPONSE:
+<cellSummary>
+  <cell>
+    <cell_id>CELL-001</cell_id>
+    <tac>12345</tac>
+    <plmn>00101</plmn>
+    <band>n78</band>
+  </cell>
+  <status>HEALTHY</status>
+  <region>lab-eu-central</region>
+</cellSummary>
+
+MODEL THINKING:
+First, the user has specified to use <cellSummary> as the root element. So, my XML must start with <cellSummary>.
+
+The JSON provided is a single object with three top-level keys: "cell", "status", and "region". But "cell" itself is a nested object with its own keys.
+
+I need to preserve all information from the JSON. So, I should map each JSON key to an XML element.
+
+- The root element is <cellSummary>.
+
+Inside <cellSummary>, there are three elements: "cell", "status", and "region".
+
+- "cell" is an object with keys: "cell_id", "tac", "plmn", "band". So, I need to create a <cell> element and inside it, have sub-elements for each of these.
+
+- "status" is a string: "HEALTHY". So, a simple <status> element with that value.
+
+- "region" is a string: "lab-eu-central". So, a <region> element with that value.
+
+For lists, the requirement is to repeat the element for each item. But in this JSON, there are no lists or arrays. All values are simple strings or numbers, except "cell" which is an object.
+
+The JSON has:
+
+- "cell": { "cell_id": "CELL-001", "tac": 12345, "plmn": "00101", "band": "n78" }
+
+- "status": "HEALTHY"
+
+- "region": "lab-eu-central"
+
+No arrays, so no need to handle lists.
+
+Now, for the "cell" object, I need to represent it as child elements under a <cell> element.
+
+XML structure should be:
+
+<cellSummary>
+
+  <cell>
+
+    <cell_id>CELL-001</cell_id>
+
+    <tac>12345</tac>
+
+    <plmn>00100</plmn>  // Wait, JSON has "plmn": "00101", so I should use that.
+
+    <band>n78</band>
+
+  </cell>
+
+  <status>HEALTHY</status>
+
+  <region>lab-eu-central</region>
+
+</cellSummary>
+
+I need to ensure that the XML is well-structured. All elements should be properly closed.
+
+Also, the values should be exactly as in JSON. For example, "tac" is a number, but in XML, it can be represented as text, so <tac>12345</tac> is fine.
+
+Similarly, strings should be in elements with text content.
+
+Now, the root element is specified as <cellSummary>, so I'll use that.
+
+Finally, the response should be only the XML document, no explanations or code fences.
+
+So, I'll output:
+
+<cellSummary>
+
+  <cell>
+
+    <cell_id>CELL-001</cell_id>
+
+    <tac>12345</tac>
+
+    <plmn>00101</plmn>
+
+    <band>n78</band>
+
+  </cell>
+
+  <status>HEALTHY</status>
+
+  <region>lab-eu-central</region>
+
+</cellSummary>
+
+I should make sure the indentation is clean, but since it's XML, it doesn't have to be pretty-printed, but for readability, I'll keep it simple.
+
+In the JSON, "cell" is a key, and its value is an object. So in XML, <cell> should contain the sub-elements.
+
+Similarly for the other keys.
+
+I think that's all.
+
+----------------------------------------
+USER PROMPT:
+Convert the following JSON object to XML.
+Use <appConfig> as the root element.
+
+JSON:
+{
+  "app_name": "telemetry-service",
+  "version": "1.2.3",
+  "database": {
+    "engine": "postgres",
+    "connection": {
+      "host": "db.internal",
+      "port": 5432,
+      "user": "bench",
+      "ssl": true
+    }
+  }
+}
+
+Return only the XML document.
+
+MODEL RESPONSE:
+<appConfig>
+  <app_name>telemetry-service</app_name>
+  <version>1.2.3</version>
+  <database>
+    <engine>postgres</engine>
+    <connection>
+      <host>db.internal</host>
+      <port>5432</port>
+      <user>bench</user>
+      <ssl>true</ssl>
+    </connection>
+  </database>
+</appConfig>
+
+MODEL THINKING:
+First, the user has specified to use <appConfig> as the root element. So, my XML must start with <appConfig>.
+
+The JSON object has three top-level keys: "app_name", "version", and "database". I need to convert each of these into XML elements.
+
+- "app_name": This is a simple string value, so I'll create an element named "app_name" with the text "telemetry-service".
+
+- "version": Also a simple string, so an element named "version" with text "1.2.3".
+
+- "database": This is a nested object with keys "engine" and "connection". Since it's an object, I'll create a sub-element named "database".
+
+Inside "database", there's "engine": "postgres". So, under <database>, I'll have a child element <engine> with text "postgres".
+
+Then, "connection" is another object with keys "host", "port", "user", and "ssl". All of these are simple values except "port" which is a number, but in XML, I can still use text for it.
+
+For the "connection" object, I'll create a sub-element named "connection" under <database>.
+
+Then, for each key in "connection": "host", "port", "user", "ssl", I'll create child elements under <connection>.
+
+- "host": "db.internal" – element <host> with text.
+
+- "port": 5432 – element <port> with text. Even though it's a number, I'll treat it as text in XML.
+
+- "user": "bench" – element <user> with text.
+
+- "ssl": true – this is a boolean. In XML, I should represent it as text, probably "true" or "false". Since the requirement is to preserve all information, I'll use text "true".
+
+Now, about the structure:
+
+- Root: <appConfig>
+
+- Child elements: <app_name>, <version>, <database>
+
+- Under <database>: <engine> and <connection>
+
+- Under <connection>: <host>, <port>, <user>, <ssl>
+
+I need to ensure that the XML is well-structured with proper nesting.
+
+Also, the requirement is to use XML element names that correspond to the JSON keys, so I'll use the exact key names.
+
+For lists, the JSON doesn't have any arrays or lists in this example, so I don't need to repeat elements. But in this case, all values are simple or nested objects, no lists.
+
+Finally, I must return only the XML document, no explanations or code fences.
+
+So, let me sketch the XML:
+
+<appConfig>
+
+  <app_name>telemetry-service</app_name>
+
+  <version>1.2.3</version>
+
+  <database>
+
+    <engine>postgres</engine>
+
+    <connection>
+
+      <host>db.internal</host>
+
+      <port>5432</port>
+
+      <user>bench</user>
+
+      <ssl>true</ssl>
+
+    </connection>
+
+  </database>
+
+</appConfig>
+
+I should make sure the indentation is clean, but since it's XML, the exact indentation might not matter, but for readability, I'll keep it simple.
+
+In XML, element names are case-sensitive, so I'll use lowercase as in the JSON keys, but typically XML can be mixed case, but to match JSON, I'll use the exact casing. JSON keys are in lowercase here, so I'll use lowercase for element names.
+
+JSON keys: "app_name", "version", "database", etc., all lowercase, so I'll use lowercase in XML.
+
+Now, for the boolean value, I'm using "true", which is fine. If it were a number or something else, I'd handle it accordingly, but here it's a boolean.
+
+I think that's all. No other requirements.
+
+So, the final XML should be:
+
+<appConfig>
+
+  <app_name>telemetry-service</app_name>
+
+  <version>1.2.3</version>
+
+  <database>
+
+    <engine>postgres</engine>
+
+    <connection>
+
+      <host>db.internal</host>
+
+      <port>5432</port>
+
+      <user>bench</user>
+
+      <ssl>true</ssl>
+
+    </connection>
+
+  </database>
+
+</appConfig>
+
+I need to output this directly.
+
+----------------------------------------
+USER PROMPT:
+Convert the following JSON object to XML.
+Use <session> as the root element.
+
+JSON:
+{
+  "session_id": "S-2001",
+  "imsi": "001010123456789",
+  "apn": "internet",
+  "qos_profile": {
+    "name": "video-streaming",
+    "gbr": {
+      "downlink_kbps": 20000,
+      "uplink_kbps": 5000
+    }
+  }
+}
+
+Return only the XML document.
+
+MODEL RESPONSE:
+<session>
+  <session_id>S-2001</session_id>
+  <imsi>001010123456789</imsi>
+  <apn>internet</apn>
+  <qos_profile>
+    <name>video-streaming</name>
+    <gbr>
+      <downlink_kbps>20000</downlink_kbps>
+      <uplink_kbps>5000</uplink_kbps>
+    </gbr>
+  </qos_profile>
+</session>
+
+MODEL THINKING:
+First, the user has specified to use <session> as the root element. So, my XML must start with <session> and end with </session>.
+
+The JSON object has the following keys: "session_id", "imsi", "apn", and "qos_profile". "qos_profile" is a nested object with its own keys: "name" and "gbr". "gbr" is another nested object with "downlink_kbps" and "uplink_kbps".
+
+I need to preserve all information. So, I'll create XML elements for each key-value pair.
+
+For the top-level keys:
+- "session_id": value is "S-2001". So, I'll have an element <session_id> with content "S-2001".
+- "imsi": value is "001010123456789". Element <imsi> with content "001010123456789".
+- "apn": value is "internet". Element <apn> with content "internet".
+
+Now, for "qos_profile", it's an object, so I need to create a child element <qos_profile> and inside it, add elements for its keys.
+
+Inside <qos_profile>:
+- "name": value is "video-streaming". So, <name> with content "video-streaming".
+- "gbr": this is another object, so I'll create a sub-element <gbr> and inside it, add elements for "downlink_kbps" and "uplink_kbps".
+
+Inside <gbr>:
+- "downlink_kbps": value is 20000. Element <downlink_kbps> with content "20000".
+- "uplink_kbps": value is 5000. Element <uplink_kbps> with content "5000".
+
+All values are strings or numbers, but in XML, I should keep them as strings unless specified. The requirements say to use XML element names that correspond to the JSON keys, so I'll use the exact key names as element names.
+
+For lists, the JSON doesn't have any arrays or lists here, so no need to repeat elements. This JSON is straightforward with nested objects.
+
+The root element is <session>, so I'll wrap all this inside <session>.
+
+Structure the XML:
+- Start with <session>
+- Then <session_id>S-2001</session_id>
+- Then <imsi>001010123456709</imsi> Wait, no, the JSON has "001010123456789", I should use that.
+- Then <apn>internet</apn>
+- Then <qos_profile>
+  - Inside, <name>video-streaming</name>
+  - Then <gbr>
+    - <downlink_kbps>20000</downlink_kbps>
+    - <uplink_kbps>5000</uplink_kbps>
+    - Close </gbr>
+  - Close </qos_profile>
+- Close </session>
+
+I need to ensure the XML is well-structured. Indentation isn't required, but for readability, I can add some spaces, but the user didn't specify, so I'll keep it clean.
+
+Finally, return only the XML document, no explanations or code fences.
+
+So, the XML should look like:
+
+<session>
+  <session_id>S-2001</session_id>
+  <imsi>001010123456789</imsi>
+  <apn>internet</apn>
+  <qos_profile>
+    <name>video-streaming</name>
+    <gbr>
+      <downlink_kbps>20000</downlink_kbps>
+      <uplink_kbps>5000</uplink_kbps>
+    </gbr>
+  </qos_profile>
+</session>
+
+I should confirm the values: session_id is "S-2001", imsi is "001010123456789", apn is "internet", name is "video-streaming", downlink_kbps is 20000, uplink_kbps is 5000. All good.
+
+No lists, so no repetition needed.
+
+----------------------------------------
+USER PROMPT:
+Convert the following JSON object to XML.
+Use <deploymentConfig> as the root element.
+
+JSON:
+{
+  "name": "bench-app",
+  "environment": "staging",
+  "deployment": {
+    "replicas": 3,
+    "strategy": {
+      "type": "canary",
+      "timings": {
+        "warmup_sec": 60,
+        "analysis_sec": 300
+      }
+    }
+  }
+}
+
+Return only the XML document.
+
+MODEL RESPONSE:
+<deploymentConfig>
+  <name>bench-app</name>
+  <environment>staging</environment>
+  <deployment>
+    <replicas>3</replicas>
+    <strategy>
+      <type>canary</type>
+      <timings>
+        <warmup_sec>60</warmup_sec>
+        <analysis_sec>300</analysis_sec>
+      </timings>
+    </strategy>
+  </deployment>
+</deploymentConfig>
+
+MODEL THINKING:
+First, the user has specified to use <deploymentConfig> as the root element. So, my XML must start with <deploymentConfig>.
+
+The JSON object has several top-level keys: "name", "environment", and "deployment". These should become direct child elements in the XML under the root.
+
+- "name": "bench-app" – This should be an element named <name> with text content "bench-app".
+
+- "environment": "staging" – Similarly, an element <environment> with text "staging".
+
+- "deployment": This is a nested object with keys "replicas", "strategy", and inside "strategy", there's "type" and "timings". "timings" itself has "warmup_sec" and "analysis_sec".
+
+For nested objects, I need to create child elements accordingly. So, under <deployment>, I should have <replicas>, <strategy>, and then under <strategy>, <type> and <timings>. And under <timings>, <warmup_sec> and <analysis_sec>.
+
+The JSON has a list or array? No, in this case, all values are simple strings or numbers, except for the nested objects. "replicas" is a number, but in XML, I can represent it as text. The requirement is to preserve all information, so I'll use text nodes for all values.
+
+For the "deployment" object, it's not a list, so I don't need to repeat elements. It's a single object.
+
+Structure the XML:
+
+- Root: <deploymentConfig>
+
+  - Child: <name> with text "bench-app"
+
+  - Child: <environment> with text "staging"
+
+  - Child: <deployment> with child elements
+
+    - <replicas> with text "3" (since it's a number, but in XML, it's fine as text)
+
+    - <strategy> with child elements
+
+      - <type> with text "canary"
+
+      - <timings> with child elements
+
+        - <warmup_sec> with text "60"
+
+        - <analysis_sec> with text "300"
+
+I need to ensure the XML is well-structured. Use proper indentation for readability, but since the user didn't specify, I'll keep it clean.
+
+No need for attributes or anything else; just elements with text content.
+
+Finally, return only the XML document, no explanations or code fences.
+
+So, the XML should look like:
+
+<deploymentConfig>
+
+  <name>bench-app</name>
+
+  <environment>staging</environment>
+
+  <deployment>
+
+    <replicas>3</replicas>
+
+    <strategy>
+
+      <type>canary</type>
+
+      <timings>
+
+        <warmup_sec>60</warmup="60" />
+
+        <analysis_sec>300</analysis_sec>
+
+      </timings>
+
+    </strategy>
+
+  </deployment>
+
+</deploymentConfig>
+
+In XML, for elements with text content, I use <element>text</element>. For the values, since they are numbers or strings, text is fine.
+
+In the strategy.timings, it's an object with keys, so I need to have elements for each key.
+
+Also, ensure that the XML is properly closed.
+
+I think that's correct.
+
+Now, to output only this XML.
+
+----------------------------------------
+USER PROMPT:
+Convert the following JSON object to XML.
+Use <networkSlice> as the root element.
+
+JSON:
+{
+  "slice_id": "001-01",
+  "description": "eMBB slice",
+  "traffic_class": {
+    "name": "gold",
+    "qos": {
+      "five_qi": 9,
+      "limits": {
+        "max_downlink_mbps": 200,
+        "max_uplink_mbps": 50
+      }
+    }
+  }
+}
+
+Return only the XML document.
+
+MODEL RESPONSE:
+<networkSlice>
+  <slice_id>001-01</slice_id>
+  <description>eMBB slice</description>
+  <traffic_class>
+    <name>gold</name>
+    <qos>
+      <five_qi>9</five_qi>
+      <limits>
+        <max_downlink_mbps>200</max_downlink_mbps>
+        <max_uplink_mbps>50</max_uplink_mbps>
+      </limits>
+    </qos>
+  </traffic_class>
+</networkSlice>
+
+MODEL THINKING:
+First, the user has specified to use <networkSlice> as the root element. So, my XML must start with <networkSlice> and end with </networkSlice>.
+
+The JSON object has the following keys: "slice_id", "description", "traffic_class". I need to map these to XML elements directly.
+
+- "slice_id": This is a simple string value, so I'll create an element <slice_id> with the text "001-01".
+
+- "description": Another simple string, so <description> with text "eMBB slice".
+
+- "traffic_class": This is a nested object with keys "name" and "qos". "qos" itself has "five_qi" and "limits". "limits" has "max_downlink_mbps" and "max_uplink_mbps".
+
+For nested objects, I need to create child elements. So, under <traffic_class>, I'll have <name>, <qos>, and so on.
+
+The requirement is to preserve all information, so I must include all the data.
+
+Also, for lists, I need to repeat elements, but in this JSON, there are no arrays or lists; everything is simple or nested objects. So, no repetition needed for lists here.
+
+Now, mapping the nested part:
+
+- "traffic_class" is an object, so I'll have an element <traffic_class>.
+
+Inside <traffic_class>, there's "name": "gold", so I'll add a child element <name> with text "gold".
+
+Then, "qos": { "five_qi": 9, "limits": { ... } }, so I'll add <qos> as a child of <traffic_class>.
+
+Inside <qos>, "five_qi": 9, so <five_qi> with text "9".
+
+Then, "limits": { "max_downlink_mbps": 200, "max_uplink_mbps": 50 }, so <limits> as a child of <qos>.
+
+Inside <limits>, <max_downlink_mbps> with text "200", and <max_uplink_mbps> with text "50".
+
+All values are strings or numbers, so in XML, I can use text content directly. Numbers can be represented as text or numbers, but since it's XML, text is fine.
+
+The root element is <networkSlice>, so I need to wrap all these elements under <networkSlice>.
+
+Structure:
+
+- <networkSlice>
+
+  - <slice_id>001-01</slice_id>
+
+  - <description>eMBB slice</description>
+
+  - <traffic_class>
+
+      - <name>gold</name>
+
+      - <qos>
+
+          - <five_qi>9</five_qi>
+
+          - <limits>
+
+              - <max_downlink_mbps>200</max_downlink_mbps>
+
+              - <max_uplink_mbps>50</max_uplink_mbps>
+
+          - </limits>
+
+          - </qos>
+
+        - </traffic_class>
+
+      - </networkSlice>
+
+I need to ensure the XML is well-structured with proper nesting.
+
+Also, the user said "Return only the XML document.", so I should not add any explanations or code fences.
+
+Finally, output should be just the XML.
+
+----------------------------------------
+USER PROMPT:
+Convert the following JSON object to XML.
+Use <project> as the root element.
+
+JSON:
+{
+  "project_id": "PRJ-42",
+  "name": "LLM-benchmark",
+  "ci": {
+    "enabled": true,
+    "pipeline": {
+      "build": {
+        "image": "python:3.11",
+        "timeout_sec": 600
+      },
+      "deploy": {
+        "environment": "staging",
+        "notifications": {
+          "email": "devops@example.com",
+          "slack_channel": "#deployments"
+        }
+      }
+    }
+  }
+}
+
+Return only the XML document.
+
+MODEL RESPONSE:
+<project>
+  <project_id>PRJ-42</project_id>
+  <name>LLM-benchmark</name>
+  <ci>
+    <enabled>true</enabled>
+    <pipeline>
+      <build>
+        <image>python:3.11</image>
+        <timeout_sec>600</timeout_sec>
+      </build>
+      <deploy>
+        <environment>staging</environment>
+        <notifications>
+          <email>devops@example.com</email>
+          <slack_channel>#deployments</slack_channel>
+        </notifications>
+      </deploy>
+    </pipeline>
+  </ci>
+</project>
+
+MODEL THINKING:
+First, the user has specified to use <project> as the root element. So, my XML must start with <project>.
+
+Now, the JSON object has several keys: "project_id", "name", and "ci". I need to preserve all information.
+
+- "project_id": This is a simple key-value pair. In XML, I should have an element named "project_id" with its value.
+
+- "name": Similarly, a simple key-value pair, so an element named "name".
+
+- "ci": This is a nested object. It has keys "enabled" and "pipeline". I need to handle nesting.
+
+For the "ci" object:
+
+- "enabled": Boolean true. In XML, I can represent boolean values as elements with text content, like <enabled>true</enabled>.
+
+- "pipeline": This is another nested object with "build" and "deploy".
+
+For "pipeline":
+
+- "build": Has "image" and "timeout_sec".
+
+- "deploy": Has "environment" and "notifications", which itself has "email" and "slack_channel".
+
+I need to repeat elements for lists, but in this JSON, there are no arrays or lists; everything is objects. So, no repetition needed for lists.
+
+Structure the XML:
+
+- Root element: <project>
+
+Inside <project>, I'll have child elements for each top-level key.
+
+So:
+
+- <project_id>PRJ-42</project_id>
+
+- <name>LLM-benchmark</name>
+
+- Then for "ci", since it's an object, I'll have a <ci> element containing its children.
+
+Inside <ci>:
+
+- <enabled>true</enabled> (since it's a boolean, but I'll use text as per standard XML representation)
+
+- Then <pipeline> element.
+
+Inside <pipeline>:
+
+- <build> element with its children.
+
+- <deploy> element with its children.
+
+For <build>:
+
+- <image>python:3.11</image>
+
+- <timeout_sec>600</timeout> (I should use the key as the element name)
+
+Similarly for <deploy>:
+
+- <environment>staging</environment>
+
+- <notifications> element, then inside it:
+
+- <email>devops@example.com</email>
+
+- <slack_channel>#deployments</slack_channel>
+
+I need to ensure the XML is well-structured with proper nesting.
+
+Also, the values should be in text nodes.
+
+Finally, return only the XML document, no explanations or code fences.
+
+Let me sketch the XML:
+
+<project>
+
+  <project_id>PRJ-42</project_id>
+
+  <name>LLM-benchmark</name>
+
+  <ci>
+
+    <enabled>true</enabled>
+
+    <pipeline>
+
+      <build>
+
+        <image>python:3.11</image>
+
+        <timeout_sec>600</timeout_sec>
+
+      </build>
+
+      <deploy>
+
+        <environment>staging</environment>
+
+        <notifications>
+
+          <email>devops@example.com</email>
+
+          <slack_channel>#deployments</slack_channel>
+
+        </notifications>
+
+      </deploy>
+
+    </pipeline>
+
+  </ci>
+
+</project>
+
+I think that covers all the data.
+
+In the JSON, "ci" has "enabled" and "pipeline", both objects, so I have them nested.
+
+No lists, so no repetition.
+
+Element names match the JSON keys exactly.
+
+I should use lowercase or proper casing? The requirement says "Use XML element names that correspond to the JSON keys." JSON keys are in camelCase, but in XML, it's common to use lowercase or keep as is. The user didn't specify, but to be precise, I'll use the exact key names as they are in JSON. In JSON, keys are "project_id", "name", "ci", "enabled", etc. So in XML, I'll use <project_id>, <name>, etc., with the underscores.
+
+In XML, element names can have underscores, so it should be fine.
+
+Ensure that the XML is valid: properly closed tags, no extra spaces unless necessary.
+
+Since it's a single root, and I'm returning the XML document, I should include the XML declaration if needed, but the user didn't specify. Looking back at the system prompt, it says "Return XML only.", and in the example, it might not include the declaration. To be safe, I'll just return the root element and its contents, without the XML declaration, as it's not specified.
+
+In the system prompt, it says "Return XML only.", and in the conversation, it's implied to be a standalone XML document. But to be precise, I'll output just the <project> element and its children.
+
+Finally, confirm the values:
+
+- project_id: "PRJ-42"
+
+- name: "LLM-benchmark"
+
+- ci.enabled: true → <enabled>true</enabled>
+
+- ci.pipeline.build.image: "python:3.11"
+
+- ci.pipeline.build.timeout_sec: 600
+
+- ci.pipeline.deploy.environment: "staging"
+
+- ci.pipeline.deploy.notifications.email: "devops@example.com"
+
+- ci.pipeline.deploy.notifications.slack_channel: "#deployments"
+
+All good.
+
+Now, write the XML.
+
+----------------------------------------
+USER PROMPT:
+Convert the following JSON object to XML.
+Use <coreNetwork> as the root element.
+
+JSON:
+{
+  "network_id": "NT-5G-LAB",
+  "description": "Test 5G core network",
+  "core": {
+    "vendor": "AITIA",
+    "amf": {
+      "cluster": {
+        "name": "amf-cluster-1",
+        "nodes": {
+          "primary": "amf-01",
+          "secondary": "amf-02"
+        }
+      }
+    }
+  }
+}
+
+Return only the XML document.
+
+MODEL RESPONSE:
+<coreNetwork>
+  <network_id>NT-5G-LAB</network_id>
+  <description>Test 5G core network</description>
+  <core>
+    <vendor>AITIA</vendor>
+    <amf>
+      <cluster>
+        <name>amf-cluster-1</name>
+        <nodes>
+          <primary>amf-01</primary>
+          <secondary>amf-02</secondary>
+        </nodes>
+      </cluster>
+    </amf>
+  </core>
+</coreNetwork>
+
+MODEL THINKING:
+First, the user has specified to use <coreNetwork> as the root element. So, my XML must start with <coreNetwork>.
+
+Now, the JSON object has several keys: "network_id", "description", "core", and then nested objects under "core".
+
+I need to preserve all information. So, I'll map each JSON key to an XML element.
+
+Starting with the root: <coreNetwork>
+
+Inside <coreNetwork>, I have:
+
+- "network_id": "NT-5G-LAB" → This should be an XML element named <network_id> with the text "NT-5G-LAB".
+
+- "description": "Test 5G core network" → Similarly, <description> with text "Test 5G core network".
+
+- "core": This is an object, so it should be an XML element <core>.
+
+Under <core>, there's "vendor": "AITIA" → So, <vendor> with text "AITIA".
+
+Then, "amf": This is another object, so <amf>.
+
+Under <amf>, "cluster": Object, so <cluster>.
+
+Under <cluster>, "name": "amf-cluster-1" → <name> with text "amf-cluster-1".
+
+Then, "nodes": Object, so <nodes>.
+
+Under <nodes>, "primary": "amf-01" and "secondary": "amf-02". Since these are key-value pairs, I need to handle them as elements.
+
+In XML, for nested objects, I should create elements for each key.
+
+Also, the requirement is to use XML element names that correspond to the JSON keys. So, no need to change the names.
+
+For lists, repeat the element, but in this JSON, there are no arrays or lists; everything is objects with simple key-value pairs or nested objects.
+
+In the "nodes" part, it's an object with "primary" and "secondary", which are strings. So, I should create <primary> and <secondary> elements under <nodes>.
+
+Let me sketch the XML structure:
+
+<coreNetwork>
+
+  <network_id>NT-5G-LAB</network_id>
+
+  <description>Test 5G core network</description>
+
+  <core>
+
+    <vendor>AITIA</vendor>
+
+    <amf>
+
+      <cluster>
+
+        <name>amf-cluster-1</name>
+
+        <nodes>
+
+          <primary>amf-01</primary>
+
+          <secondary>amf-02</secondary>
+
+        </nodes>
+
+      </cluster>
+
+    </amf>
+
+  </core>
+
+</coreNetwork>
+
+I need to ensure that the XML is well-structured. In this case, all elements are properly nested.
+
+Confirm the JSON:
+
+- Root: network_id, description, core
+
+- core: vendor, amf
+
+- amf: cluster
+
+- cluster: name, nodes
+
+- nodes: primary, secondary
+
+Yes, that matches.
+
+Now, the user said "Do not add explanations, comments, or code fences. Return XML only." So, I should output just the XML.
+
+Also, in the JSON, "nodes" is an object with two keys, not a list. So, I'm treating them as separate elements, not repeating anything since it's not a list.
+
+The requirement says "For lists, repeat the element for each item." But here, no lists, so no issue.
+
+Finally, make sure the XML is valid. Element names should be lowercase or as specified, but in JSON keys, they are in camelCase, but XML can handle any case. I'll keep the element names as they are in the JSON keys, so <network_id>, etc.
+
+In XML, element names are case-sensitive, so I should use the exact keys as given.
+
+In the JSON, keys are "network_id", "description", "vendor", "amf", etc., so I'll use those as element names.
+
+Output only the XML document.
+
+----------------------------------------
+USER PROMPT:
+Convert the following JSON object to XML.
+Use <organization> as the root element.
+
+JSON:
+{
+  "org_name": "ExampleCorp",
+  "structure": {
+    "engineering": {
+      "teams": {
+        "backend": {
+          "oncall": {
+            "primary": "alice@example.com",
+            "secondary": "bob@example.com"
+          }
+        }
+      }
+    }
+  }
+}
+
+Return only the XML document.
+
+MODEL RESPONSE:
+<organization>
+  <org_name>ExampleCorp</org_name>
+  <structure>
+    <engineering>
+      <teams>
+        <backend>
+          <oncall>
+            <primary>alice@example.com</primary>
+            <secondary>bob@example.com</secondary>
+          </oncall>
+        </backend>
+      </teams>
+    </engineering>
+  </structure>
+</organization>
+
+MODEL THINKING:
+First, the user has specified to use <organization> as the root element. So, my XML must start with <organization> and end with </organization>.
+
+The JSON object has the following structure:
+- Top-level keys: "org_name", "structure"
+- "org_name" is a simple string value.
+- "structure" is an object with keys "engineering", which itself is an object with key "teams", and so on.
+
+I need to preserve all information. So, I'll map each JSON key to an XML element.
+
+Starting from the root:
+- The root is <organization>.
+- Inside <organization>, there should be elements for "org_name" and "structure".
+
+For "org_name": It's a simple string, so I'll use an element named "org_name" with the text "ExampleCorp".
+
+For "structure": It's a nested object. I need to create a child element named "structure".
+
+Inside "structure", there's "engineering". So, under <structure>, I'll have a <engineering> element.
+
+Then, inside <engineering>, there's "teams". So, a <teams> element.
+
+Inside <teams>, there's "backend". So, a <backend> element.
+
+Inside <backend>, there's "oncall". So, a <oncall> element.
+
+Inside <oncall>, there are two keys: "primary" and "secondary", both strings.
+
+So, for <oncall>, I'll have <primary> and <secondary> elements with their respective values.
+
+Now, about lists: In this JSON, there are no arrays or lists. Everything is nested objects with simple values. So, no need to repeat elements multiple times.
+
+Ensure the XML is well-structured:
+- Proper nesting: <organization> contains <org_name> and <structure>.
+- <structure> contains <engineering>.
+- <engineering> contains <teams>.
+- <teams> contains <backend>.
+- <backend> contains <oncall>.
+- <oncall> contains <primary> and <secondary>.
+
+Values should be in text nodes.
+
+Finally, return only the XML document, no explanations or code fences.
+
+Let me sketch the XML:
+
+<organization>
+  <org_name>ExampleCorp</org_name>
+  <structure>
+    <engineering>
+      <teams>
+        <backend>
+          <oncall>
+            <primary>alice@example.com</primary>
+            <secondary>bob@example.com</secondary>
+          </oncall>
+        </backend>
+      </teams>
+    </engineering>
+  </structure>
+</organization>
+
+I need to make sure the element names exactly match the JSON keys. JSON keys are in double quotes, but in XML, element names don't need quotes, just the name.
+
+Also, check for any special characters, but in this case, the emails have '@' and '.', which are fine in XML.
+
+No need for attributes or anything else; just elements with text content.
+
+This should cover all the data.
+
+----------------------------------------
+USER PROMPT:
+Convert the following JSON object to XML.
+Use <configuration> as the root element.
+
+JSON:
+{
+  "configuration_id": "CFG-5G-01",
+  "ran": {
+    "cluster": {
+      "name": "ran-cluster-1",
+      "gNodeB": {
+        "id": "gNB-001",
+        "cells": {
+          "pci_plan": {
+            "cell_1": 10,
+            "cell_2": 11
+          }
+        }
+      }
+    }
+  }
+}
+
+Return only the XML document.
+
+MODEL RESPONSE:
+<configuration>
+  <configuration_id>CFG-5G-01</configuration_id>
+  <ran>
+    <cluster>
+      <name>ran-cluster-1</name>
+      <gNodeB>
+        <id>gNB-001</id>
+        <cells>
+          <pci_plan>
+            <cell_1>10</cell_1>
+            <cell_2>11</cell_2>
+          </pci_plan>
+        </cells>
+      </gNodeB>
+    </cluster>
+  </ran>
+</configuration>
+
+MODEL THINKING:
+First, the user has specified to use <configuration> as the root element. So, my XML must start with <configuration>.
+
+Now, the JSON object has several levels. Let me break it down:
+
+- The top-level key is "configuration_id", which is a string.
+
+- Then there's "ran", which is an object.
+
+- Inside "ran", there's "cluster", which is another object.
+
+- Inside "cluster", there's "name", which is a string.
+
+- Then "gNodeB", which is an object.
+
+- Inside "gNodeB", there's "id", which is a string.
+
+- Then "cells", which is an object.
+
+- Inside "cells", there's "pci_plan", which is an object.
+
+- Inside "pci_plan", there are two keys: "cell_1" and "cell_2", both integers.
+
+I need to preserve all information. So, I must map each JSON key to an XML element.
+
+For the root element, it's <configuration>. Inside it, I should have elements corresponding to the top-level keys.
+
+The JSON has "configuration_id", "ran", and that's it. "ran" is an object, so it should be a child element.
+
+In XML, elements should be properly nested. So, I'll have:
+
+- <configuration>
+
+  - <configuration_id>...</configuration_id>
+
+  - <ran>...</ran>
+
+</configuration>
+
+Now, inside <ran>, the JSON has "cluster", which is an object. So, <ran> should contain <cluster>.
+
+Similarly, <cluster> should contain <name>.
+
+Then, <name> is a string, so it should be just text.
+
+After <name>, there's "gNodeB", so <cluster> should also contain <gNode> or something? No, the key is "gNodeB", so I should use <gNodeB> as an element.
+
+In JSON, keys can be any string, so I should use the key as the element name. So, for "gNodeB", use <gNodeB>.
+
+But in XML, element names should be valid XML identifiers. "gNodeB" seems fine, but it might be better to use camelCase or something, but the requirement is to use XML element names that correspond to the JSON keys, so I should use "gNodeB" as is.
+
+Similarly for "pci_plan".
+
+Now, for lists: the JSON doesn't have any arrays or lists in this example. It's all objects with nested objects. But in the requirement, it says "for lists, repeat the element for each item." Here, there are no lists, so I don't need to worry about that.
+
+In "pci_plan", it's an object with keys "cell_1" and "cell_2". These are not arrays; they are key-value pairs. But in the JSON, it's shown as an object, not an array. However, the values are integers, and the keys are strings.
+
+In XML, I need to represent this. Since it's an object, I should create child elements for each key-value pair.
+
+So, inside <pci_plan>, I should have <cell_1> and <cell_2> elements.
+
+Now, the values are integers, so they should be text content of the elements.
+
+Let me sketch the XML structure.
+
+Root: <configuration>
+
+- Child: <configuration_id>CFG-5G-01</configuration_id>
+
+- Child: <ran>
+
+  - Child: <cluster>
+
+    - Child: <name>ran-cluster-1</name>
+
+    - Child: <gNodeB>
+
+      - Child: <id>gNB-001</id>
+
+      - Child: <cells>
+
+        - Child: <pci_plan>
+
+          - Child: <cell_1>10</cell_1>
+
+          - Child: <cell_2>11</cell_2>
+
+        </pci_plan>
+
+      </gNodeB>
+
+    </cluster>
+
+  </ran>
+
+</configuration>
+
+In the JSON, "cells" is an object, and inside it, "pci_plan" is an object. So, yes.
+
+Now, I need to make sure the XML is well-structured. I should indent it properly for readability, but since the user didn't specify, I'll just make it clean.
+
+Also, ensure that all strings are properly handled. In XML, text content should be fine.
+
+No need for attributes or anything; just elements with text content.
+
+Finally, return only the XML document, no explanations.
+
+So, let me write it out.
+
